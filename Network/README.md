@@ -9,6 +9,10 @@
 - `weekNN.md`: 개념 요약
 - `weekNN-deep-dive.md`: 실제로 틀렸던 것 → 처음 생각 → 원리 → 깨달음
 
+## 실습
+
+- [Packet Tracer 실습](Packet-Tracer) — 라우터·스위치를 직접 연결하고 설정해 본 기록 (Inter-VLAN 라우팅 등)
+
 ## 주차별 목차
 
 | 주차 | 주제 | 교재 | 헷갈린 것 & 해결 |

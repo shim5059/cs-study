@@ -2,7 +2,7 @@
 
 > 헷갈렸던 부분과 해결 과정: [week04-deep-dive.md](week04-deep-dive.md)
 
-> 교재 2장 후반부 · 시험 강조: **HTTP 버전별 차이**(서술형, HTTP/3는 **QUIC 특징 필수**), **ETag·304**, **Client Hello·SNI**
+> 교재 2장 후반부 · 핵심: **HTTP 버전별 차이**(HTTP/3는 QUIC 특징까지), **ETag·304**, **Client Hello·SNI**
 
 ## 1. 웹 캐시(Web Cache)와 조건부 요청(ETag)
 

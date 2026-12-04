@@ -38,11 +38,11 @@ def cramer(A, b):
     return xs
 
 
-# 교안 예제 2: 4×4 (0이 많은 행으로 전개하면 빠름)
+# 예제 2: 4×4 (0이 많은 행으로 전개하면 빠름)
 A4 = [[2, 0, 1, 3], [0, 3, 0, 0], [1, 2, 0, 2], [0, 1, 4, 1]]
 print("4×4 det =", det_cofactor(A4), " numpy:", round(np.linalg.det(np.array(A4, float)), 6))
 
-# 교안 예제 3: 수반행렬과 역행렬
+# 예제 3: 수반행렬과 역행렬
 A = [[1, 2, 0], [0, 1, 1], [2, 0, 1]]
 adj = adjugate(A)
 d = det_cofactor(A)
@@ -50,7 +50,7 @@ print("\ndet A =", d)
 print("adj(A) =", adj)
 print("A · adj(A) =", (np.array(A) @ np.array(adj)).tolist(), "← det(A)·I")
 
-# 교안 예제 4, 5: 크래머 공식
+# 예제 4, 5: 크래머 공식
 print("\nx1 + 2x2 = 5, 3x1 + 4x2 = 11 →", [str(v) for v in cramer([[1, 2], [3, 4]], [5, 11])])
 A3 = [[1, 0, 2], [-3, 4, 6], [-1, -2, 3]]
 b3 = [6, 30, 8]

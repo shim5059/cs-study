@@ -2,11 +2,9 @@
 
 > 헷갈렸던 부분과 해결 과정: [week09-deep-dive.md](week09-deep-dive.md)
 
-> 교재 11장 + 파이썬 실습 · 수업 메모와 녹음으로 채움
+> 교재 11장 + 파이썬 실습
 >
-> 이 주차의 SQL(`CREATE USER`, `GRANT`, `REVOKE`, `ROLE`)은 MySQL 전용 문장이라, 이 저장소를 정리한 환경(sqlite)에서는 실행하지 못했다. 수업에서 Workbench로 실습한 문법을 정리한 것이다.
->
-> 수업에서 권한·역할은 "이런 게 있다 정도로 알면 된다"고 함
+> 이 주차의 SQL(`CREATE USER`, `GRANT`, `REVOKE`, `ROLE`)은 MySQL 전용 문장이라, 이 저장소를 정리한 환경(sqlite)에서는 실행하지 못했다. Workbench에서 실습한 문법을 정리한 것이다.
 
 ## 1. 데이터베이스 보안 3가지
 
@@ -94,7 +92,7 @@ DROP ROLE 'clerk';                                            -- 역할 삭제
                     kim ← clerk,  lee ← clerk        (한 번에)
 ```
 - MySQL 8은 받은 역할이 바로 켜지지 않아서 `SET DEFAULT ROLE 'clerk' TO 'kim'@'localhost';`를 해야 로그인 때 적용된다
-- 수업: 현업에서 주로 **DBA**가 쓰는 기능이니 "이런 게 있다" 정도로 알면 된다
+- 현업에서는 주로 **DBA**가 쓰는 기능이다
 
 ## 7. 파이썬 실습 흐름
 
@@ -105,7 +103,7 @@ DROP ROLE 'clerk';                                            -- 역할 삭제
 | 1 | pymysql | DB 연결, `SELECT` 실행 |
 | 2 | pandas | 결과를 표(DataFrame)로 |
 | 3 | Streamlit | 웹 화면에 스크롤 가능한 표 출력 (와이드 모드, 행 수 표시, CSV 다운로드) |
-| 4 | Flask (수업 시연) | 웹 프레임워크, `127.0.0.1:5000`에서 상품 등록·주문·수정·삭제 화면 |
+| 4 | Flask | 웹 프레임워크, `127.0.0.1:5000`에서 상품 등록·주문·수정·삭제 화면 |
 
 ```
 설치    py -m pip install pymysql pandas streamlit

@@ -40,7 +40,7 @@ k.climb();              // 나무 타기
 System.out.println(a == k);   // true (같은 객체)
 ```
 
-### 오버로딩은 덮어쓰지 않는다 (복습 추가)
+### 오버로딩은 덮어쓰지 않는다
 ```java
 class Parent {
     int x, y;

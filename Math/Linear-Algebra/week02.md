@@ -1,6 +1,6 @@
 # 2주차 · 연립일차방정식, 가우스 소거법, 행렬 연산
 
-> 교안 02주차 · 코드: [code/week02_gauss_elimination.py](code/week02_gauss_elimination.py)
+> 코드: [code/week02_gauss_elimination.py](code/week02_gauss_elimination.py)
 
 ## 1. 일차방정식과 동차방정식
 

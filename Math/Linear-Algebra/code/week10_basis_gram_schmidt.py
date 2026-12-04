@@ -94,7 +94,7 @@ def gram_schmidt_orthogonal(vectors):
 
 
 def gram_schmidt_orthonormal(vectors):
-    """정규직교화(q 버전, 교안 방식): u_k = v_k - Σ (v_k·q_j) q_j, q_k = u_k / ‖u_k‖"""
+    """정규직교화(q 버전): u_k = v_k - Σ (v_k·q_j) q_j, q_k = u_k / ‖u_k‖"""
     V = np.array(vectors, dtype=float)
     Q = []
     for v in V:
@@ -109,7 +109,7 @@ print("\n[7] 그람-슈미트 (예제 5)")
 vs = [[1, 1, 0], [1, 0, 1], [0, 1, 1]]
 ws = gram_schmidt_orthogonal(vs)
 for k, w in enumerate(ws, 1):
-    print(f"  w{k} (= 교안 u{k}) = {show(w)},  w·w = {dot(w, w)}")
+    print(f"  w{k} (= u{k}) = {show(w)},  w·w = {dot(w, w)}")
 print("  서로 내적:", dot(ws[0], ws[1]), dot(ws[0], ws[2]), dot(ws[1], ws[2]))
 Q = gram_schmidt_orthonormal(vs)
 print("  q1·√2 =", np.round(Q[:, 0] * np.sqrt(2), 10),

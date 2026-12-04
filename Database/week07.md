@@ -2,11 +2,9 @@
 
 > 헷갈렸던 부분과 해결 과정: [week07-deep-dive.md](week07-deep-dive.md)
 
-> 교재 7장 · 중간고사 이후 첫 수업. 수업 메모는 GROUP BY까지만 있어서, 그 뒤(HAVING·조인·부속 질의문·INSERT/UPDATE/DELETE·뷰)는 녹음과 복습 때 풀어 본 문제로 채움
+> 교재 7장 · 수업 메모는 GROUP BY까지만 있어서, 그 뒤(HAVING·조인·부속 질의문·INSERT/UPDATE/DELETE·뷰)는 녹음과 복습 때 풀어 본 문제로 채움
 >
-> 수업 강조: SELECT문이 가장 중요, 시험에서는 **문장 한 줄을 주고 SQL을 작성**하는 형태가 될 것이라고 함
->
-> 기말(2026-12) 범위: 7장 + 10장, SQL 작성 약 3문제 → [README 기말고사](README.md#기말고사)
+> SELECT문이 가장 중요하다. 연습은 **문장 한 줄을 읽고 SQL로 옮기는** 방식으로 했다
 >
 > 아래 예제는 직접 만든 데이터이고, 결과는 모두 sqlite로 실행해 확인했다 (MySQL과 다른 점은 따로 표시)
 
@@ -498,7 +496,7 @@ SELECT * FROM 우수고객;
 - 삭제: `DROP VIEW 우수고객;`
 
 - 뷰 정의는 `ALTER`로 못 바꾼다 → `DROP VIEW` 후 다시 `CREATE VIEW`
-  - MySQL에는 `ALTER VIEW`, `CREATE OR REPLACE VIEW`가 따로 있어서 바로 고칠 수 있다. 시험 답안은 교재 기준으로
+  - MySQL에는 `ALTER VIEW`, `CREATE OR REPLACE VIEW`가 따로 있어서 바로 고칠 수 있다. 여기서는 교재 기준으로
 - 틀: `CREATE VIEW 이름 AS` 뒤에 **SELECT문이 통째로** 온다 (조건만 쓰면 안 됨)
 
 ## 12-1. 인덱스와 데이터 사전 조회

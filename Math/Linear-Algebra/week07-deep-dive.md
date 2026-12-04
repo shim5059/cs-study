@@ -65,7 +65,7 @@ $u \cdot u$ 안에서 이미 칸마다 제곱하고 있다. 한 번 더 제곱�
 | $(u \cdot u)^2$ | $625$ ✘ |
 
 ### 깨달음
-$\lVert u \rVert^2 = u \cdot u$, 거꾸로 $\lVert u \rVert = \sqrt{u \cdot u}$. 중간고사 $\lVert Qx \rVert = \lVert x \rVert$ 증명의 첫 줄이 이것이었다.
+$\lVert u \rVert^2 = u \cdot u$, 거꾸로 $\lVert u \rVert = \sqrt{u \cdot u}$. $\lVert Qx \rVert = \lVert x \rVert$ 증명의 첫 줄이 이것이다.
 
 ---
 

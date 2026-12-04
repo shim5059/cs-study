@@ -1,20 +1,10 @@
 # 데이터베이스 (SQL)
 
-데이터베이스 설계 수업에서 배운 내용을 주차별로 정리한 복습 기록
+데이터베이스를 공부하면서 주차별로 정리한 기록
 
 - 교재: 『데이터베이스 개론』
 - 실습 환경: MySQL Workbench, Python(pymysql, pandas, Streamlit)
 - 예제 데이터는 모두 직접 만든 것이고, SQL 결과는 sqlite로 실행해 확인했다 (MySQL 전용 문장은 파일 안에 따로 표시)
-
-수업 뒤에 SQL을 다시 복습하면서 수업에서 짧게 지나간 내용(집합연산자, 인덱스, 데이터 사전 조회, 조인 조건 등)을 해당 주차에 덧붙였다.
-
-| 주차 | 덧붙인 내용 |
-|---|---|
-| 6주차 | Workbench 실행 범위(⚡ = 드래그한 부분, `Ctrl + Enter` = 커서 문장), Output Action 열 확인 (+ deep-dive, 12/4) |
-| 7주차 | SQL 분류(TCL, SELECT=DML), CHECK + IN, TRUNCATE·DROP CASCADE/RESTRICT, BETWEEN·IN·NULL 비교·AND/OR 우선순위, HAVING에서 별칭 금지, GROUP BY 4단계, 조인 조건(ON·USING·NATURAL), UPDATE+JOIN, 집합연산자, NOT IN 예제, 인덱스 만들기·재구성(REBUILD)·데이터 사전 조회 (+ deep-dive) |
-| 7주차 (12/4) | MySQL 실습: DISTINCT 여러 열, `COUNT(DISTINCT)` 자리, 조건 없는 WHERE가 에러 없이 통과·0행이 되는 이유, MySQL Error 1055 (deep-dive 17~24번) |
-| 8주차 | COMMIT·ROLLBACK을 SQL만으로 추적하기, 데이터 이동 연산(input·output·read·write), 로킹 단위, 2PL vs 2PC, 회복 기법·스케줄 연습 문제 |
-| 9주차 | REVOKE 순서 (deep-dive) |
 
 각 주차는 두 파일로 나뉜다.
 - `weekNN.md`: 개념 요약

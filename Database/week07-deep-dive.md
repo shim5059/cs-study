@@ -163,10 +163,10 @@ ORDER BY "총주문수량" DESC;
 
 ---
 
-## 7. 수업 메모의 `SUM(수량), AS` — AS 앞에는 쉼표가 없다
+## 7. `SUM(수량), AS` — AS 앞에는 쉼표가 없다
 
 ### 처음 생각 (오답)
-수업 메모에 이렇게 적었다.
+처음에 이렇게 적었다.
 ```sql
 SELECT 주문제품, SUM(수량), AS "총주문수량" FROM 주문 GROUP BY 주문제품;
 ```
@@ -433,7 +433,7 @@ LEFT JOIN에서 dept_id가 NULL인 사원의 dname → `NULL`은 맞혔다.
 
 # MySQL 실습에서 틀린 것 (2026-12-04)
 
-> 7장 SQL 복습. 교재 판매 DB(고객·제품·주문)를 MySQL Workbench에 만들고 **문장 → SQL 작성 → 실행 → 결과 확인** 순서로 풀었다.
+> 교재 판매 DB(고객·제품·주문)를 MySQL Workbench에 만들고 **문장 → SQL 작성 → 실행 → 결과 확인** 순서로 풀었다.
 > 아래 예제는 이 저장소 규칙대로 [week07.md](week07.md)의 직접 만든 데이터로 바꿔 sqlite에서 다시 실행해 확인했다. MySQL에서만 나는 에러는 따로 표시했다.
 >
 > 한 번에 맞힌 것: `=`·작은따옴표(4번 실수는 다시 안 나옴), `IS NULL`, `COUNT(*)` = 행 수 / `COUNT(열)` = NULL 제외, `SUM` + `WHERE` 조합, HAVING 위치

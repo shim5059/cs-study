@@ -29,7 +29,7 @@ def show(A):
         print("  [" + ", ".join(f"{str(x):>5}" for x in row) + "]")
 
 
-# 교안 예제: 3×3 역행렬
+# 예제: 3×3 역행렬
 A = [[1, 2, 3], [2, 5, 3], [1, 0, 8]]
 print("A⁻¹ (가우스-조르단):")
 show(inverse_gauss_jordan(A))

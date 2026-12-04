@@ -1,6 +1,6 @@
 # Network (컴퓨터 통신)
 
-컴퓨터통신 수업에서 배운 네트워크 내용을 주차별로 정리한 복습 기록
+네트워크를 공부하면서 주차별로 정리한 기록
 
 - 교재: 『컴퓨터 네트워크』
 - 실습 환경: Wireshark, Cisco Packet Tracer, Windows PowerShell / CMD

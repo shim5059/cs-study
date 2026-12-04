@@ -2,7 +2,7 @@
 
 > 헷갈렸던 부분과 해결 과정: [week08-deep-dive.md](week08-deep-dive.md)
 
-> 이 파일은 인공지능기초II 6~7주차(미분) 내용을 합친 것 · 코드: [code/week08_derivative.py](code/week08_derivative.py) · 이어지는 내용: [10주차 AI](week10-ai.md) 편도함수
+> 코드: [code/week08_derivative.py](code/week08_derivative.py) · 이어지는 내용: [10주차 AI](week10-ai.md) 편도함수
 
 ## 1. 극한 · 연속 · 미분가능
 
@@ -82,7 +82,7 @@ $$\sigma(x) = \frac{1}{1 + e^{-x}}, \qquad \sigma'(x) = \sigma(x)\bigl(1 - \sigm
 ## 5. 고계도함수
 
 - $f''$ = 도함수를 한 번 더 미분. 위치 $s(t)$ → 속도 $v = s'$ → 가속도 $a = v' = s''$
-  - 수업 실습: $s = t^3 + t$ → $v = 3t^2 + 1$ → $a = 6t$
+  - 실습: $s = t^3 + t$ → $v = 3t^2 + 1$ → $a = 6t$
 - 반복 패턴 찾기
 
 | $f$ | $n$계 도함수 | 패턴 |
@@ -118,7 +118,7 @@ $$\bigl(f(g(x))\bigr)' = f'(g(x)) \cdot g'(x) \qquad \frac{dz}{dx} = \frac{dz}{d
 | `expr.subs(t, 3)` | 값 대입 |
 | `sym.lambdify(x, f, 'numpy')` | 기호식을 NumPy 함수로 바꿔 그래프 그리기 |
 
-- 수업 실습: $e^x \cot x$와 그 도함수를 `lambdify`로 바꿔 함께 그림. $\cot x$가 $x = k\pi$에서 발산하므로 `plt.ylim(-50, 50)`으로 범위를 잘라야 보인다
+- 실습: $e^x \cot x$와 그 도함수를 `lambdify`로 바꿔 함께 그림. $\cot x$가 $x = k\pi$에서 발산하므로 `plt.ylim(-50, 50)`으로 범위를 잘라야 보인다
 
 ## 선형대수와 연결
 

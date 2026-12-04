@@ -35,7 +35,7 @@
 - 코시-슈바르츠: $|u \cdot v| \le \lVert u \rVert \lVert v \rVert$ ($|\cos\theta| \le 1$이라서)
 - $\lVert cv \rVert = |c|\,\lVert v \rVert$ (예: $\lVert v \rVert = 5$이면 $\lVert -2v \rVert = 10$)
 
-**거리 3가지** (인공지능기초II에서 같이 배움) · $u = (1, 2, 3)$, $v = (4, 0, 3)$
+**거리 3가지** · $u = (1, 2, 3)$, $v = (4, 0, 3)$
 
 | 거리 | 식 | 뜻 | 예 |
 |---|---|---|---|

@@ -31,7 +31,7 @@ def pearson(x, y):
 
 x = np.array([1, 2, 3, 4], dtype=float)
 y = np.array([2, 1, 5, 3], dtype=float)
-print(f"\n교안 예제 3: cos = {cos_sim(x, y):.4f}, pearson = {pearson(x, y):.4f}, np.corrcoef = {np.corrcoef(x, y)[0, 1]:.4f}")
+print(f"\n예제 3: cos = {cos_sim(x, y):.4f}, pearson = {pearson(x, y):.4f}, np.corrcoef = {np.corrcoef(x, y)[0, 1]:.4f}")
 
 a = np.array([90, 80, 70], dtype=float)  # 계속 떨어짐
 b = np.array([60, 70, 80], dtype=float)  # 계속 오름

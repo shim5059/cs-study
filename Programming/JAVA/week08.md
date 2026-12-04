@@ -114,7 +114,7 @@ System.out.println(a == c);        // false (new는 항상 새 객체)
 System.out.println(a.equals(c));   // true  (String은 equals가 내용 비교로 오버라이딩됨)
 ```
 
-#### `+`로 만든 문자열 (복습 추가)
+#### `+`로 만든 문자열
 ```java
 String a = "hi";
 String d = "h";
@@ -156,7 +156,7 @@ System.out.println(a.equals(e));   // true
 | `String.valueOf(100) + 1` | `1001` | 문자열 연결 |
 | `"Java".compareTo("Kotlin")` | -1 | 사전 순 비교 (같으면 0) |
 
-**정규식 `[ ]`과 `[^ ]`** (복습 추가)
+**정규식 `[ ]`과 `[^ ]`**
 
 | 표기 | 뜻 |
 |---|---|
@@ -169,7 +169,7 @@ System.out.println(a.equals(e));   // true
 
 **대소문자 철자 규칙**: 클래스는 대문자로 시작(`String`, `System`, `Integer`, `Math`), 메서드는 소문자로 시작하고 이어지는 단어 첫 글자만 대문자(`toUpperCase`, `equalsIgnoreCase`, `indexOf`, `charAt`, `parseInt`). `substring`은 한 단어, `println`은 print + ln(소문자 L)
 
-## 5. 자주 쓰는 라이브러리 (복습 추가)
+## 5. 자주 쓰는 라이브러리
 
 > 다 외울 필요는 없고 **이름을 보고 뜻이 떠오르면** 충분하다. 모두 직접 실행해 확인
 

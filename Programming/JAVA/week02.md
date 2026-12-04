@@ -37,7 +37,7 @@ switch (n) {
 - **폴스루**: `break`가 없으면 맞는 case부터 **아래로 계속** 실행 (모든 case가 실행되는 것이 아님)
 - `case` 뒤에는 **값**만 올 수 있음 (String도 가능: `case "A":`)
 
-#### default가 위에 있어도 같은 규칙 (복습 추가)
+#### default가 위에 있어도 같은 규칙
 ```java
 int m = 9, t = 0;
 switch (m) {
@@ -49,7 +49,7 @@ System.out.println(t);        // 13
 ```
 - default는 위치와 상관없이 "맞는 게 없을 때 들어가는 **입구**"일 뿐, 들어간 뒤엔 똑같이 아래로 흐름
 
-#### default는 항상 실행되지 않는다 (복습 추가)
+#### default는 항상 실행되지 않는다
 ```java
 switch (x) {
     case 1: System.out.println("one"); break;
@@ -84,7 +84,7 @@ int max = (a > b) ? a : b;
 ```
 - 결과는 true/false가 아니라 **값**: 조건이 참이면 앞 값, 거짓이면 뒤 값. `if`를 한 줄로 줄인 것
 
-#### 삼항 + 증감 연산자 (복습 추가)
+#### 삼항 + 증감 연산자
 ```java
 int result, a = 25, b = 75, c = 300;
 result = a < b ? b++ : --c;
@@ -129,7 +129,7 @@ for (int i = 0; i < 5; i++) {
 }
 ```
 
-#### do-while과 출력 위치 (복습 추가)
+#### do-while과 출력 위치
 ```java
 int a[] = {9, 8, 7, 6, 5};
 int i = 4, sum = 0;
@@ -150,7 +150,7 @@ System.out.printf("%d", sum);   // 6
 - printf는 반복문 `}` **밖**이라 마지막 sum 한 번만 출력
 - i = 0일 때는 조건이 거짓이라 a[0]은 계산에 안 들어간다
 
-### 레이블 break / continue (복습 추가)
+### 레이블 break / continue
 ```java
 outer:
 for (int i = 0; i < 3; i++) {

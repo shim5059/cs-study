@@ -2,7 +2,7 @@
 
 > 헷갈렸던 부분과 해결 과정: [week07-deep-dive.md](week07-deep-dive.md)
 
-> 교재 7장 · 수업 메모는 GROUP BY까지만 있어서, 그 뒤(HAVING·조인·부속 질의문·INSERT/UPDATE/DELETE·뷰)는 녹음과 복습 때 풀어 본 문제로 채움
+> 교재 7장
 >
 > SELECT문이 가장 중요하다. 연습은 **문장 한 줄을 읽고 SQL로 옮기는** 방식으로 했다
 >

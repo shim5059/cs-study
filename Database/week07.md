@@ -6,6 +6,8 @@
 >
 > 수업 강조: SELECT문이 가장 중요, 시험에서는 **문장 한 줄을 주고 SQL을 작성**하는 형태가 될 것이라고 함
 >
+> 기말(2026-12) 범위: 7장 + 10장, SQL 작성 약 3문제 → [README 기말고사](README.md#기말고사)
+>
 > 아래 예제는 직접 만든 데이터이고, 결과는 모두 sqlite로 실행해 확인했다 (MySQL과 다른 점은 따로 표시)
 
 ## 0. 예제 데이터
@@ -146,6 +148,7 @@ FROM   테이블 리스트
 | `SELECT 고객이름, 등급 FROM 고객;` | 두 열만 |
 | `SELECT ALL 제조업체 FROM 제품;` | 달빛제과, 해맑식품, 해맑식품, 달빛제과 (ALL은 기본값) |
 | `SELECT DISTINCT 제조업체 FROM 제품;` | 달빛제과, 해맑식품 (중복 제거) |
+| `SELECT DISTINCT 주문고객, 주문제품 FROM 주문;` | 6행 그대로. 열이 여러 개면 **두 열 조합 전체**가 같아야 지운다 (cat이 3번 나와도 제품이 다 다름) |
 
 ```sql
 SELECT 제품명, 단가, 단가 + 500 AS "조정단가" FROM 제품;
@@ -184,6 +187,8 @@ SELECT 주문제품, 수량 FROM 주문 WHERE 주문고객 = 'cat' AND 수량 >=
 SELECT 고객이름 FROM 고객 WHERE 나이 IS NULL;   -- 박도윤
 SELECT 고객이름 FROM 고객 WHERE 나이 = NULL;    -- 결과 0행 (= 로는 NULL을 못 찾음)
 ```
+
+- WHERE 뒤에 비교 없이 **열 이름만** 쓰면 에러 없이 값을 참/거짓으로 바꿔 버린다: `WHERE 단가` → 전부 통과, `WHERE 제품명` → 0행 ([deep-dive 19번](week07-deep-dive.md)). 거를 조건이 없으면 WHERE를 쓰지 않는다
 
 ### 추가 연산자와 NULL 비교
 
@@ -235,6 +240,8 @@ SELECT COUNT(*), COUNT(나이), AVG(나이) FROM 고객;
 -- 5 | 4 | 29        COUNT(*)는 행 수, COUNT(나이)는 NULL 제외
 SELECT COUNT(DISTINCT 제조업체) AS "제조업체 수" FROM 제품;
 -- 2
+SELECT DISTINCT COUNT(제조업체) FROM 제품;
+-- 4   DISTINCT가 결과 행(한 줄)에 걸려서 아무것도 안 지움. 종류 수는 괄호 "안"에 DISTINCT
 ```
 - 집계 함수는 **NULL을 빼고** 계산한다
 - 집계 함수는 `WHERE`에 쓸 수 없다 (`WHERE 적립금 > AVG(적립금)` → 에러). 그룹 조건은 `HAVING`, 전체 평균과 비교는 부속 질의문
@@ -264,6 +271,7 @@ dog | 2 | 28
 ```
 - `GROUP BY 기준열`: 기준열 값이 같은 행끼리 묶음
 - `SELECT`에는 **기준열**과 **집계 함수**만 쓴다
+  - MySQL은 어기면 `Error 1055 … Expression #n of SELECT list is not in GROUP BY clause`로 막는다 (`ONLY_FULL_GROUP_BY`, MySQL 8 기본값). sqlite는 에러 없이 아무 값이나 골라 보여 준다
 - `WHERE` = 묶기 **전** 행 조건, `HAVING` = 묶은 **후** 그룹 조건
 
 **실행 순서**
@@ -490,6 +498,7 @@ SELECT * FROM 우수고객;
 - 삭제: `DROP VIEW 우수고객;`
 
 - 뷰 정의는 `ALTER`로 못 바꾼다 → `DROP VIEW` 후 다시 `CREATE VIEW`
+  - MySQL에는 `ALTER VIEW`, `CREATE OR REPLACE VIEW`가 따로 있어서 바로 고칠 수 있다. 시험 답안은 교재 기준으로
 - 틀: `CREATE VIEW 이름 AS` 뒤에 **SELECT문이 통째로** 온다 (조건만 쓰면 안 됨)
 
 ## 12-1. 인덱스와 데이터 사전 조회

@@ -2,7 +2,7 @@
 
 > 헷갈렸던 부분과 해결 과정: [week08-deep-dive.md](week08-deep-dive.md)
 
-> 교재 9장 · 시험 강조: **Object(equals와 ==, equals 오버라이딩)**, **Wrapper 클래스**
+> 교재 9장 · 핵심: **Object(equals와 ==, equals 오버라이딩)**, **Wrapper 클래스**
 
 ## 1. 클래스 · 패키지 · 모듈
 - 크기: **클래스 < 패키지 < 모듈** (이클립스는 1 프로젝트 = 1 모듈)
@@ -28,7 +28,7 @@ module com.example.app {
 - 모든 클래스의 **최상위 부모** (컴파일러가 `extends Object` 자동 추가)
 - 그래서 빈 클래스도 `toString()`, `equals()`, `getClass()`를 가짐
 
-### equals()와 == (시험 1순위)
+### equals()와 ==
 
 | | 비교 대상 |
 |---|---|

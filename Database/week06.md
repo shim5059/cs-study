@@ -24,11 +24,12 @@ CREATE DATABASE  CREATE TABLE     INSERT          SELECT
 
 | 단축키 | 동작 |
 |---|---|
-| `Ctrl + Shift + Enter` (번개) | 전체 실행 |
+| `Ctrl + Shift + Enter` (번개) | **드래그한 부분** 실행, 드래그가 없으면 전체 실행 |
 | `Ctrl + Enter` (번개 + I) | 커서가 있는 문장 하나만 실행 |
 | `Ctrl + S` | `.sql` 파일로 저장 |
 
-- MySQL 서버가 꺼져 있으면 Windows `services.msc`에서 MySQL 서비스를 시작
+- MySQL 서버가 꺼져 있으면(Output에 `Could not connect, server may not be running`) Windows `services.msc`에서 MySQL 서비스(`MySQL80`)를 시작
+- 실제로 실행된 SQL은 Output의 **Action** 열에 찍힌다. 결과가 이상하면 SQL을 고치기 전에 여기부터 본다 ([deep-dive](week06-deep-dive.md))
 
 ## 3. SQL 기본 규칙
 

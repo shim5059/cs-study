@@ -2,7 +2,7 @@
 
 > 헷갈렸던 부분과 해결 과정: [week08-deep-dive.md](week08-deep-dive.md)
 
-> 4장 실습 · 시험 강조: **패킷트레이서 실습 출제 가능**, ping 한 번의 전체 흐름(ARP → ICMP), PDU 계층별 정보 읽기
+> 4장 실습 · 핵심: ping 한 번의 전체 흐름(ARP → ICMP), PDU 계층별 정보 읽기
 
 ## 1. 같은 서브넷 ping 한 번에 일어나는 일
 

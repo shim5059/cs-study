@@ -21,7 +21,7 @@
 | [5주차](week05.md) | 요구사항 분석 실습, 이상 현상, 함수 종속, 정규화(1NF~BCNF) | 8~9장 | [deep-dive](week05-deep-dive.md) |
 | [6주차](week06.md) | MySQL Workbench 실습: DB·테이블 만들고 데이터 넣기 | 7장 실습 | [deep-dive](week06-deep-dive.md) (Workbench 실행 실수, 12/4) |
 | [7주차](week07.md) | SQL: CREATE·ALTER·DROP, SELECT·WHERE·GROUP BY·HAVING, 조인, 부속 질의문, INSERT·UPDATE·DELETE, 뷰 | 7장 | [deep-dive](week07-deep-dive.md) |
-| [8주차](week08.md) | 트랜잭션(ACID), 장애와 회복(redo·undo), 병행 제어·로킹·교착 상태, 파이썬 연동 | 10장 | [deep-dive](week08-deep-dive.md) |
+| [8주차](week08.md) | 트랜잭션(ACID·상태·자동 커밋), 장애와 회복(로그·redo·undo, 즉시·지연 갱신, 검사 시점), 병행 제어(스케줄, 로킹, 2단계 로킹, 교착 상태), 파이썬 연동 | 10장 | [deep-dive](week08-deep-dive.md) |
 | [9주차](week09.md) | 보안 3가지, 사용자·GRANT·REVOKE·역할, Streamlit·Flask로 DB 화면 만들기 | 11장 | [deep-dive](week09-deep-dive.md) |
 | [10주차](week10.md) | 객체지향·객체관계 DB, ORM, NoSQL, 분산 DB(투명성·단편화·2PC), 멀티미디어 DB, 데이터 웨어하우스 (개념 소개) | 12장 | [deep-dive](week10-deep-dive.md) (기록 없음) |
 

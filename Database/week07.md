@@ -533,6 +533,16 @@ WHERE 단가 > ALL (SELECT 단가 FROM 제품 WHERE 제조업체 = '해맑식품
 | `EXISTS` 15개 이상 주문 | 이서연, 김하은 | 5명 전원 (15개 이상 주문이 하나라도 있으니 항상 참) |
 | `NOT EXISTS` p2 주문 | 박도윤, 최지호 | 0행 (p2 주문이 있으니 항상 거짓) |
 
+**EXISTS를 JOIN으로 바꾸면**
+```sql
+SELECT DISTINCT 고객.고객이름
+FROM 고객 INNER JOIN 주문 ON 고객.고객아이디 = 주문.주문고객
+WHERE 주문.수량 >= 15;
+-- 이서연 / 김하은
+```
+- 연결 조건이 `ON` 자리로 옮겨 간다
+- 조인은 주문 행마다 한 줄이라 같은 고객이 여러 번 나올 수 있다 (수량 ≥ 10이면 김민준 2번). EXISTS는 고객마다 한 번이라 DISTINCT가 필요 없다
+
 **NOT IN과 NULL**: 괄호 결과에 NULL이 하나라도 섞이면 결과가 통째로 비어 버린다
 ```sql
 SELECT 고객이름 FROM 고객 WHERE 고객아이디 NOT IN ('cat');         -- 4행
@@ -583,6 +593,15 @@ SELECT * FROM 우수고객;
 - 뷰 정의는 `ALTER`로 못 바꾼다 → `DROP VIEW` 후 다시 `CREATE VIEW`
   - MySQL에는 `ALTER VIEW`, `CREATE OR REPLACE VIEW`가 따로 있어서 바로 고칠 수 있다. 여기서는 교재 기준으로
 - 틀: `CREATE VIEW 이름 AS` 뒤에 **SELECT문이 통째로** 온다 (조건만 쓰면 안 됨)
+
+**집계 뷰**: 뷰 이름 뒤 괄호에 열 이름을 정하고, 값은 SELECT에서 계산
+```sql
+CREATE VIEW 업체별재고(제조업체, 제품수, 총재고량) AS
+SELECT 제조업체, COUNT(*), SUM(재고량) FROM 제품 GROUP BY 제조업체;
+-- 달빛제과 2 450 / 해맑식품 2 1300
+```
+- 괄호 속 이름 ↔ SELECT 항목은 순서대로 1:1. 제품 표에 `제품수` 열은 없으니 `COUNT(*)`로 센다
+- 집계로 만든 뷰라 이 뷰로는 INSERT·UPDATE를 할 수 없다
 
 ## 12-1. 인덱스와 데이터 사전 조회
 

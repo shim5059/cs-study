@@ -914,3 +914,193 @@ EXISTS 괄호 안에는 바깥 표 이름이 한 번은 나와야 한다. 결과
 | 괄호 안 빈 WHERE | 거를 게 없으면 WHERE 없음 |
 | `열 = EXISTS (…)` | `WHERE EXISTS (…)` |
 | EXISTS 연결 조건 누락 | 결과가 전원 / 0행이면 연결 조건부터 확인 |
+
+---
+
+# 처음부터 끝까지 한 번에 풀며 틀린 것 (2026-12-10)
+
+> 7장 SQL 전체를 한 번에 풀어 보고 틀린 것만 모았다. 예제는 [week07.md](week07.md)의 직접 만든 데이터로 바꿔 sqlite에서 다시 실행했다.
+>
+> 한 번에 맞힌 것: GROUP BY + HAVING + ORDER BY 별명, 3개 표 조인, LEFT OUTER JOIN, INNER JOIN … ON, ON DELETE CASCADE 결과 세기
+
+---
+
+## 32. IN 앞에 열을 안 썼고, 여러 행 부속 질의에 `=`를 골랐다
+
+### 처음 생각 (오답)
+"김민준과 같은 등급인 고객들의 평균 적립금"
+```sql
+SELECT AVG(적립금) FROM 고객
+WHERE IN (SELECT 등급 FROM 고객 WHERE 고객이름 = '김민준');   -- syntax error
+```
+그리고 "gold 고객이 주문한 주문"을 찾는 문장 중 에러가 나는 것을 고를 때, `주문고객 = (…)`는 괜찮다고 봤다.
+
+### 원리
+- `IN`은 `=`처럼 **비교 연산자**라서 왼쪽에 비교할 열이 있어야 한다. `WHERE 등급 IN (…)` → 2250
+- 괄호 결과가 몇 행인지 먼저 센다. `SELECT 고객아이디 FROM 고객 WHERE 등급 = 'gold'` → cat, owl **2행**
+
+| 괄호 결과 | 쓸 수 있는 것 | 2행인데 `=`를 쓰면 |
+|---|---|---|
+| 1행 | `=`, `IN` 둘 다 | — |
+| 여러 행 | `IN` | MySQL `1242 Subquery returns more than 1 row` |
+
+```sql
+SELECT 주문번호, 주문제품 FROM 주문
+WHERE 주문고객 IN (SELECT 고객아이디 FROM 고객 WHERE 등급 = 'gold');
+-- o1 p1 / o3 p3 / o4 p2 / o6 p2
+```
+
+### 깨달음
+`= (…)`를 보면 괄호가 1행인지 세어 본다. 확신이 없으면 `IN`이 안전하다. 그리고 IN 앞에는 항상 열.
+
+---
+
+## 33. (재발: 31번) EXISTS 연결 조건을 또 빠뜨렸다, JOIN으로 바꾸는 법
+
+### 처음 생각 (오답)
+```sql
+SELECT 고객이름 FROM 고객
+WHERE EXISTS (SELECT * FROM 주문 WHERE 수량 >= 10);
+-- 5명 전원
+```
+두 표를 쓰니 조인이 필요하다고 생각해서 괄호 안에 `JOIN 고객`을 넣어 봤는데 그것도 5명 전원이었다.
+
+### 원리
+- 괄호 안의 `JOIN 고객`은 바깥 고객과 상관없는 **새 고객 표**를 하나 더 가져온다. 그래서 여전히 "누구 것이든 있나?"를 묻는 셈
+- 바깥 고객을 가리키는 건 연결 조건 `주문.주문고객 = 고객.고객아이디`뿐이다
+- AND는 필수가 아니다. 연결 조건 하나뿐이면 AND 없이 쓰고, 다른 조건이 같이 있을 때만 AND로 잇는다
+
+같은 결과를 JOIN으로 쓰면 이렇다.
+```sql
+SELECT DISTINCT 고객.고객이름
+FROM 고객 INNER JOIN 주문 ON 고객.고객아이디 = 주문.주문고객
+WHERE 주문.수량 >= 10;
+-- 김민준 / 이서연 / 김하은
+```
+DISTINCT를 빼면 김민준이 두 번 나온다(o1 10개, o6 12개). 조인은 주문 행마다 한 줄씩 만들지만 EXISTS는 고객마다 참/거짓 한 번이라 중복이 없다.
+
+### 깨달음
+EXISTS 괄호 안에 바깥 표 이름이 나오는지 본다. EXISTS를 JOIN으로 바꾸면 DISTINCT가 따라온다.
+
+---
+
+## 34. UPDATE에서 여러 열을 바꾸고, 대상은 다른 표 조건으로 고르기
+
+### 처음 생각 (오답)
+"김민준이 한 모든 주문의 주문일자를 2026-05-01로 바꾸고 수량을 1씩 줄여라"를 쓰지 못했다.
+
+### 원리
+나눠서 보면 이미 아는 것 세 개다.
+
+| 부분 | 쓰는 법 |
+|---|---|
+| 바꿀 표 | `UPDATE 주문` |
+| 바꿀 값 여러 개 | `SET 열 = 값, 열 = 값` (쉼표) |
+| 어느 행 | 주문 표에는 이름이 없으니 부속 질의로 고객아이디를 찾음 |
+
+```sql
+UPDATE 주문
+SET 주문일자 = '2026-05-01', 수량 = 수량 - 1
+WHERE 주문고객 = (SELECT 고객아이디 FROM 고객 WHERE 고객이름 = '김민준');
+-- o1 9 / o3 4 / o6 11, 주문일자 모두 2026-05-01
+```
+쉼표 대신 AND를 쓰면 에러 없이 이상하게 바뀐다. `SET 주문일자 = '2026-05-01' AND 수량 = 수량 - 1`은 `주문일자 = ('2026-05-01' AND …)`로 읽혀서 주문일자가 `0`이 되고 수량은 그대로다 (sqlite로 확인).
+
+### 깨달음
+SET 안은 쉼표, WHERE 안은 AND. "○○의 주문"처럼 다른 표에 있는 조건은 부속 질의로 찾는다.
+
+---
+
+## 35. (재발: 8번) CREATE TABLE 제약조건 문법을 거의 다 틀렸다
+
+### 처음 생각 (오답)
+```sql
+CREATE TABLE 반품(
+반품번호 CHAR(2) NOT NULL,
+주문번호 CHAR(2) NOT NULL,
+처리상태 VARCHAR(10)
+환불액 INT,
+CHECK CHK_REFUND 환불액 >= 0,
+PRIMARY KEY 반품번호,
+FOREIGN KEY 주문번호 REFERENCES 주문.주문번호 CASCADE
+);
+```
+조건: 처리상태는 안 넣으면 '접수', 환불액 0 이상(제약조건 이름 CHK_REFUND), 주문이 지워지면 반품도 삭제
+
+### 원리
+```sql
+CREATE TABLE 반품 (
+  반품번호 CHAR(2) NOT NULL,
+  주문번호 CHAR(2) NOT NULL,
+  처리상태 VARCHAR(10) DEFAULT '접수',
+  환불액   INT,
+  PRIMARY KEY (반품번호),
+  FOREIGN KEY (주문번호) REFERENCES 주문(주문번호) ON DELETE CASCADE,
+  CONSTRAINT CHK_REFUND CHECK (환불액 >= 0)
+);
+ALTER TABLE 반품 ADD 처리일 DATE;
+ALTER TABLE 반품 DROP CONSTRAINT CHK_REFUND;   -- MySQL (sqlite 미지원)
+```
+| 틀린 곳 | 규칙 |
+|---|---|
+| `처리상태 VARCHAR(10)` 뒤 쉼표 없음, DEFAULT 없음 | 항목마다 쉼표. 기본값은 자료형 바로 뒤에 `DEFAULT 값` |
+| `CHECK CHK_REFUND 환불액 >= 0` | 이름은 `CONSTRAINT 이름`이 앞, 조건은 `CHECK ( )` 괄호 안 |
+| `PRIMARY KEY 반품번호` | 열은 항상 괄호 안 `(반품번호)` |
+| `REFERENCES 주문.주문번호` | `표(열)` 모양. `표.열`은 SELECT에서 쓰는 모양 |
+| `CASCADE` 혼자 | `ON DELETE CASCADE`, 외래키와 한 항목(사이 쉼표 없음) |
+
+실행 확인: 처리상태 없이 넣으면 '접수', 환불액 −100 → `CHECK constraint failed: CHK_REFUND`, 주문번호 빼고 넣으면 `NOT NULL constraint failed`, 주문 o5 삭제 → o5 반품도 삭제
+
+### 깨달음
+제약조건 줄은 `키워드 (열)` 모양이 기본이다. 표를 가리킬 때만 `표(열)`. 8번에서 고친 `REFERENCES 표(열)`를 이번엔 `표.열`로 또 틀렸다.
+
+---
+
+## 36. 뷰의 열 이름을 원래 표에 있는 열처럼 SELECT했다
+
+### 처음 생각 (오답)
+"제조업체별 제품 수와 재고량 합계를 보여 주는 뷰, 열 이름은 제조업체, 제품수, 총재고량"
+```sql
+CREATE VIEW 업체별재고(제조업체, 제품수, 총재고량)
+AS SELECT 제조업체, 제품수, 총재고량
+FROM 제품
+GROUP BY 제품수;
+-- 조회하면 no such column: 제품수
+```
+
+### 원리
+뷰 이름 뒤 괄호는 **이름표만** 붙이고, 값은 SELECT가 만든다. 제품 표에 제품수·총재고량 열은 없으니 계산해야 한다.
+```sql
+CREATE VIEW 업체별재고(제조업체, 제품수, 총재고량)
+AS SELECT 제조업체, COUNT(*), SUM(재고량)
+FROM 제품
+GROUP BY 제조업체;
+-- 달빛제과 2 450 / 해맑식품 2 1300
+```
+- 괄호 속 이름과 SELECT 항목은 순서대로 1:1
+- "~별" = GROUP BY 기준 (24번과 같은 실수), 그룹에 조건이 없으니 HAVING도 없음
+
+### 깨달음
+수·합계·평균이라는 이름은 표에 있는 열이 아니라 집계 함수로 계산하는 값일 가능성이 높다. 뷰도 결국 GROUP BY 쿼리 앞에 `CREATE VIEW … AS`를 붙인 것.
+
+---
+
+## 다시 나온 실수 (2026-12-10)
+
+| 원래 기록 | 실수 | 이번에 다시 나온 모양 |
+|---|---|---|
+| 8번 | `REFERENCES 표(열)` | `REFERENCES 표.열` (35번) |
+| 24번 | "~별"을 기준 열로 안 씀 | `GROUP BY 제품수` (36번) |
+| 31번 | EXISTS 연결 조건 누락 | 그대로 다시 (33번) |
+| 6주차 | 문장 끝 `;` 누락 | 부속 질의 문장 1회 |
+
+## 정리 (2026-12-10)
+
+| 착각 | 바로잡은 규칙 |
+|---|---|
+| `WHERE IN (…)` | `WHERE 열 IN (…)` |
+| 여러 행 부속 질의에 `=` | 괄호 행 수부터 세기, 여러 행이면 IN (MySQL 1242) |
+| 괄호 안 JOIN으로 연결 | 바깥 표를 가리키는 연결 조건만이 연결. JOIN으로 바꾸면 DISTINCT |
+| `SET a = … AND b = …` | `SET a = …, b = …` |
+| `CHECK 이름 조건`, `PRIMARY KEY 열`, `표.열`, `CASCADE` | `CONSTRAINT 이름 CHECK (조건)`, `PRIMARY KEY (열)`, `표(열)`, `ON DELETE CASCADE` |
+| 뷰 열 이름을 SELECT | SELECT에서 `COUNT(*)`, `SUM(열)`로 계산 |

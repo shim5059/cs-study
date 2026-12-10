@@ -238,8 +238,8 @@ interface A { int x = 10; }
 ### 처음 생각 (오답)
 1. `Donut d = new Donut();` 줄에서 생성자가 실행되며 **출력이 나오는 것**을 놓쳤다.
 2. `this("철수")`로 넘어간 생성자에 **숨은 `super()`**가 있다는 걸 놓쳐서 부모 생성자 출력을 빼먹었다.
-3. 과제 그림에서 "Grandfather → Father → Son 순으로 생성자 **호출**"이라고 썼다 (호출 순서는 반대).
-4. 과제 그림에 `class Grandfather() {`처럼 **클래스 선언에 괄호**를 붙였다.
+3. 직접 그린 그림에서 "Grandfather → Father → Son 순으로 생성자 **호출**"이라고 썼다 (호출 순서는 반대).
+4. 같은 그림에 `class Grandfather() {`처럼 **클래스 선언에 괄호**를 붙였다.
 
 ### 원리
 ```java
@@ -414,3 +414,90 @@ System.out.print(p.v);
 | `abstract` | 추상 메서드·추상 클래스 |
 | `extends` | 클래스 상속 |
 | `interface` / `implements` | 인터페이스 정의 / 구현 |
+
+---
+
+### 다시 틀린 것 (2026-12-11) — 자식에만 있는 메서드
+```java
+class Car {
+    void drive() { System.out.println("달린다"); }
+}
+class Taxi extends Car {
+    void meter() { System.out.println("미터기 켜기"); }
+}
+
+Car c = new Taxi();
+c.meter();   // 내 생각: 미터기 켜기 → 실제: 컴파일 에러
+```
+```
+error: cannot find symbol
+  symbol:   method meter()
+  location: variable c of type Car
+```
+§1과 같은 실수를 또 했다. 이번에는 "그럼 부모에도 같은 메서드가 있고, 자식이 그걸 오버라이딩까지 해야 에러가 안 나는 건가?"라는 질문이 생겼다.
+
+답은 **오버라이딩은 필수가 아니다.** 허락(컴파일)에 필요한 건 변수 타입 Car가 그 메서드를 **가지고 있느냐**뿐이고, 자식이 고쳤는지는 실행 결과만 바꾼다.
+
+```java
+class Bus extends Car {
+    void drive() { System.out.println("정류장마다 선다"); }   // 오버라이딩
+}
+
+Car c = new Taxi();   c.drive();   // 달린다          (Taxi는 안 고침 → 물려받은 Car 것)
+Car b = new Bus();    b.drive();   // 정류장마다 선다  (Bus가 고침 → Bus 것)
+```
+
+| 부모(변수 타입)에 있나 | 자식이 고쳤나 | 결과 |
+|---|---|---|
+| 있음 | 고침 | 자식 것 |
+| 있음 | 안 고침 | 부모 것 |
+| 없음 | (상관없음) | **컴파일 에러** |
+
+---
+
+### 추상 클래스의 생성자 (2026-12-11)
+`new` 할 수 없는 추상 클래스에 생성자가 있으면 **컴파일 에러**라고 봤다. "어차피 객체를 못 만드는데 생성자가 왜 있나"라는 생각이었다.
+
+```java
+abstract class Drink {
+    Drink() { System.out.println("컵 준비"); }
+    abstract void pour();
+}
+class Latte extends Drink {
+    Latte() { System.out.println("라떼 준비"); }
+    void pour() { System.out.println("우유 붓기"); }
+}
+
+Drink d = new Latte();   // 컵 준비 / 라떼 준비
+```
+막혀 있는 건 `new Drink()`처럼 **직접** 만드는 것뿐이다. 자식 `new Latte()`가 만들어질 때 숨은 `super()`가 추상 부모의 생성자를 부르기 때문에, 생성자는 공통 필드를 준비하는 자리로 쓰인다. 필드, 일반 메서드도 마찬가지로 가질 수 있다.
+
+---
+
+### 클래스와 인터페이스를 잇는 키워드 (2026-12-11)
+1. `class Kiosk extends Payable`(Payable은 인터페이스)을 정상으로 봤다. "클래스가 인터페이스를 하나만 가져올 때는 extends"라고 생각했다.
+2. `class Cafe extends Store implements Payable`처럼 **둘을 같이 쓰면** 에러라고 봤다.
+3. 인터페이스가 클래스를 가져오려면 `implements`를 쓴다고 생각했다.
+4. 클래스가 인터페이스를 가져오는 것을 "인터페이스 상속"이라고 불렀다.
+
+| 왼쪽 → 오른쪽 | 키워드 | 개수 |
+|---|---|---|
+| 클래스 → 클래스 | `extends` | 1개 |
+| 클래스 → 인터페이스 | `implements` | **개수 상관없이** |
+| 인터페이스 → 인터페이스 | `extends` | 여러 개 |
+| 인터페이스 → 클래스 | **어떤 키워드로도 불가** | |
+
+```
+class Kiosk extends Payable            → error: no interface expected here
+class Cafe extends Store implements Payable, Deliverable   → OK (extends 먼저)
+interface Payable extends Store        → error: interface expected here
+```
+`extends` 뒤에는 **같은 종류**가 온다. 클래스가 인터페이스를 가져오는 건 상속이 아니라 **구현**이라서 키워드도 `implements`로 다르다. 이렇게 이름을 정확히 부르니 키워드가 헷갈리지 않았다.
+
+추상 클래스와 인터페이스의 차이를 설명할 때는 처음에 각각의 특징을 따로따로 늘어놓기만 했다. 같은 기준을 세우고 나란히 비교하니 정리가 됐다.
+
+| 기준 | 추상 클래스 | 인터페이스 |
+|---|---|---|
+| 키워드·개수 | `extends` 1개 | `implements` 여러 개 |
+| 안에 들어가는 것 | 필드, 생성자, 일반·추상 메서드 | 상수, 추상·default·static 메서드 (생성자 없음) |
+| 용도 | 비슷한 종류의 공통 부모 | 관계없는 클래스에 같은 기능 규격 |

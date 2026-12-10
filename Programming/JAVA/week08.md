@@ -68,6 +68,23 @@ System.out.println(d1.getClass().getName());   // Donut
 - `println(참조변수)` → `toString()` 자동 호출
   - 오버라이딩 안 하면 `클래스이름@해시코드`
 - `getClass().getName()`: 비교가 아니라 **실제 객체의 클래스 이름**을 돌려줌
+  - 메서드라서 변수 타입이 아니라 **실제 객체** 기준. 업캐스팅해도 객체의 클래스가 나온다
+
+```java
+class ChocoDonut extends Donut {
+    ChocoDonut() { super("초코"); }
+}
+
+Donut d = new ChocoDonut();
+System.out.println(d.getClass().getName());   // ChocoDonut (변수 타입 Donut이 아님)
+System.out.println(d instanceof Donut);       // true
+System.out.println(d instanceof ChocoDonut);  // true
+```
+
+| | 돌려주는 것 |
+|---|---|
+| `getClass().getName()` | 실제 객체의 클래스 이름 **딱 하나** |
+| `instanceof 클래스` | 실제 객체가 그 클래스**이거나 그 자식**이면 true (그래서 부모로 물어도 true) |
 
 ## 3. Wrapper 클래스
 - 기본형 값을 **객체로 포장**하는 클래스 (`int` → `Integer`, `double` → `Double` …)
@@ -85,6 +102,28 @@ String s = Integer.toString(100);      // int → 문자열
 System.out.println(Integer.parseInt("100") + 1);   // 101 (숫자 덧셈)
 System.out.println(Integer.toString(100) + 1);     // 1001 (문자열 연결)
 ```
+
+### 결과 타입은 앞의 클래스와 메서드 이름이 정한다
+무엇을 넣었는지가 아니라 **누가 돌려줬는지**를 본다.
+
+| 코드 | 결과 타입 | 결과 |
+|---|---|---|
+| `Integer.parseInt("40")` | `int` | 40 |
+| `Double.parseDouble("2.5")` | `double` | 2.5 |
+| `Integer.valueOf("40")` | `Integer` (숫자가 든 상자) | 40 |
+| `Integer.valueOf(40).intValue()` | `int` | 40 |
+| `String.valueOf(40)`, `Integer.toString(40)` | `String` | "40" |
+
+```java
+System.out.println(Integer.valueOf(40) + 2);   // 42  상자 안은 숫자 → 자동으로 꺼내서(언박싱) 덧셈
+System.out.println(String.valueOf(40) + 2);    // 402 문자열 + 숫자 → 이어 붙이기
+
+Integer box = 40;     // 오토 박싱
+int n = box;          // 언박싱: 상자에서 숫자만 꺼냄 (int 변수는 주소를 담지 못함)
+System.out.println(n + 2);                     // 42
+```
+- `+`는 양쪽 중 하나라도 `String`일 때만 이어 붙인다. 래퍼(`Integer`, `Double`)는 **숫자 쪽**이다
+- 래퍼가 계산식에 들어가거나 기본형 변수에 담기면 자동으로 언박싱된다
 
 ## 4. String 클래스
 

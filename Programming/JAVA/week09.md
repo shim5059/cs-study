@@ -27,6 +27,9 @@ String s = b.getItem();               // 꺼낼 때 형 변환 없이 String으�
 | `<>` 안은 타입 | `Box<String>`의 `T`는 `String`이고, `"초코"`는 값이다 |
 | 꺼낸 값은 라벨 타입 | `Box<Integer>`에서 꺼낸 값을 `String` 변수에 바로 담으면 **컴파일 에러** |
 | 대입은 상자를 복사하지 않음 | `Box<String> b2 = b;`는 같은 상자를 가리키는 리모컨이 하나 더 생긴 것 |
+| `<>` 안은 객체 타입만 | `Box<int>` → 컴파일 에러(`unexpected type`). 기본형은 래퍼로 `Box<Integer>` |
+| 넣는 값도 라벨 타입만 | `Box<String>`에 `setItem(5)` → 컴파일 에러(`int cannot be converted to String`). 자동으로 되는 건 기본형 → 자기 래퍼(오토박싱)뿐 |
+| 오른쪽 `<>`는 비워도 됨 | `new Box<>("초코")`: 왼쪽에서 타입이 정해져 있어서 생략 가능 (다이아몬드) |
 
 ```java
 Box<Integer> a = new Box<>(10);
@@ -43,6 +46,38 @@ System.out.println(b.getItem());   // 딸기
 Box<String> b2 = b;                // 같은 상자
 b2.setItem("크림");
 System.out.println(b.getItem());   // 크림 (b로 봐도 바뀌어 있음)
+```
+
+```java
+Box<Integer> nb = new Box<>(3);
+nb.setItem(7);                         // int 7 → Integer로 오토박싱되어 들어감
+System.out.println(nb.getItem() + 1);  // 8
+```
+
+### 타입 매개변수 이름
+| 글자 | 뜻 | 예 |
+|---|---|---|
+| `T` | Type | `Box<T>` |
+| `E` | Element (컬렉션의 원소) | `ArrayList<E>` |
+| `K`, `V` | Key, Value | `HashMap<K, V>` |
+| `N` | Number | |
+| `R` | Return (반환 타입) | |
+
+- 관례일 뿐이라 다른 글자를 써도 동작은 같다. 다만 이 관례를 알면 API 문서를 읽기 쉽다
+
+### 왜 쓰나
+- 클래스 하나를 여러 타입에 **재사용**한다. 타입을 설계할 때가 아니라 **사용할 때** 정한다
+- 잘못된 타입을 **컴파일 때** 걸러낸다. `Object`로 아무거나 받으면 실행해 봐야 안다
+
+```java
+class ObjBox { Object item; }      // 제네릭 없이 아무거나 받는 상자
+
+ObjBox o = new ObjBox();
+o.item = "초코";
+Integer n = (Integer) o.item;      // 컴파일 OK → 실행 중 ClassCastException
+
+Box<String> s = new Box<>("초코");
+Integer m = s.getItem();           // 컴파일 에러: String cannot be converted to Integer (실행 전에 막힘)
 ```
 
 ## 2. ArrayList

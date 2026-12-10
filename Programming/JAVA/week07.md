@@ -80,6 +80,24 @@ Donut d = new ChocoDonut();   // OK
 // Donut x = new Donut();     // 컴파일 에러: 추상 클래스는 객체 생성 불가
 ```
 
+- 직접 `new`만 못 할 뿐 생성자는 있다. 자식을 `new` 하면 숨은 `super()`로 **추상 부모의 생성자가 먼저** 실행된다
+
+```java
+abstract class Drink {
+    Drink() { System.out.println("컵 준비"); }
+    abstract void pour();
+}
+class Latte extends Drink {
+    Latte() { System.out.println("라떼 준비"); }   // 첫 줄에 super() 숨어 있음
+    void pour() { System.out.println("우유 붓기"); }
+}
+
+Drink d = new Latte();   // 컵 준비 / 라떼 준비
+d.pour();                // 우유 붓기
+```
+
+- 쓰는 이유: 공통 부분은 부모가 **완성**해서 물려주고, 자식마다 달라야 하는 부분만 비워서 구현을 **강제**한다. 부모 타입 하나로 여러 자식을 같은 메서드 이름으로 다룰 수 있다 (다형성)
+
 ## 3. 인터페이스
 - 같은 **동사(기능)**에 대한 약속 (추상 클래스 = 비슷한 **명사**의 공통 부모)
 - 메서드는 자동으로 `public abstract` → 구현할 때 **반드시 `public`**
@@ -103,6 +121,37 @@ ChocoDonut d3 = (ChocoDonut) d2;        // 다운캐스팅: smell 다시 허락
 // d2.smell();                          // 컴파일 에러
 ```
 
+### 어떤 키워드로 잇나
+
+| 왼쪽 → 오른쪽 | 키워드 | 개수 |
+|---|---|---|
+| 클래스 → 클래스 | `extends` | 1개 |
+| 클래스 → 인터페이스 | `implements` | 여러 개 |
+| 인터페이스 → 인터페이스 | `extends` | 여러 개 |
+| 인터페이스 → 클래스 | 불가 | |
+
+- `extends` 뒤에는 **같은 종류**가 온다 (클래스는 클래스, 인터페이스는 인터페이스)
+- 둘 다 쓸 때는 `extends`가 먼저, `implements`가 나중
+
+```java
+class Store { void open() { System.out.println("문 열기"); } }
+interface Payable { void pay(); }
+interface Deliverable { void deliver(); }
+interface Service extends Payable, Deliverable { }        // 인터페이스끼리는 extends, 여러 개 OK
+
+class Cafe extends Store implements Payable, Deliverable {  // 클래스 하나 + 인터페이스 여러 개
+    public void pay()     { System.out.println("결제"); }
+    public void deliver() { System.out.println("배달"); }
+}
+```
+
+| 잘못 쓴 코드 | 컴파일 에러 |
+|---|---|
+| `class Kiosk extends Payable` | `no interface expected here` |
+| `class Kiosk implements Store` | `interface expected here` |
+| `interface Payable extends Store` | `interface expected here` |
+| `class Kiosk implements Payable extends Store` | `'{' expected` (순서가 거꾸로) |
+
 ### default / static 메서드
 
 | | default | static |
@@ -122,6 +171,14 @@ class Donut implements MakeDonut { }
 
 DonutUtil.printStart();     // -- 시작 --
 new Donut().make();         // 도넛을 만듭니다. (물려받은 default)
+```
+
+- 인터페이스 안에서 몸체 `{ }`가 있는 메서드는 `default`나 `static`을 **꼭** 붙인다. 안 붙이면 추상 메서드로 보기 때문에 몸체를 가질 수 없다
+
+```java
+interface Payable {
+    void pay() { System.out.println("결제"); }   // 컴파일 에러: interface abstract methods cannot have body
+}
 ```
 
 - 구현 클래스가 default 메서드를 **다시 정의하면** 그 버전이 실행된다
@@ -149,6 +206,10 @@ add.calc2();                            // Fine
 | 생성자 | O | X |
 | 내용 없는 메서드 | `abstract` 붙임 | 자동 `public abstract` |
 | 내용 있는 메서드 | 그냥 씀 | `default` 또는 `static` |
+| 용도 | 비슷한 종류(명사)의 공통 부모. 공통 기능은 완성해서 물려줌 | 서로 관계없는 클래스에 같은 기능(동사) 규격을 붙임 |
+
+- 공통점: 둘 다 직접 `new`는 못 하고, 변수 타입으로는 쓸 수 있고, 추상 메서드의 구현을 강제한다
+- 둘을 비교할 때는 같은 기준(키워드와 개수 / 안에 들어가는 것 / 용도)으로 나란히 놓고 말한다
 
 ## 5. 생성자 호출 흐름 (super, this)
 - 자식 생성자 첫 줄에 `super();` 자동 → 부모 생성자 먼저
@@ -249,7 +310,7 @@ new B();   // B0 B7
 - **자식 필드 초기화는 부모 생성자가 끝난 뒤**. 그 전에 자식 메서드가 불리면 필드는 기본값(0, null, false)
 - A에 `int x = 3;`이 있어도 결과는 같음 (B의 print는 **B의 x**를 읽음)
 
-## 6. 과제: 배송 시스템 (교재 Lab 6-2)
+## 6. 예제: 배송 시스템
 
 인터페이스(동사) + 추상 클래스(명사) + 다형성을 한 번에 쓰는 예제
 

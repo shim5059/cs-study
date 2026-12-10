@@ -32,7 +32,7 @@ Box<String> c = new Box<>("A");        // ④
 Integer 접시 x ◀── getItem() 의 결과(Integer)   OK
 String  접시 y ◀── getItem() 의 결과(Integer)   ✗ 타입이 다름
 ```
-컴파일러는 값(`10`)을 실행하지 않고 **왼쪽 타입과 오른쪽 타입이 맞는지**만 검사한다. 12주차 전의 "컴파일은 규칙만 검사한다"와 같은 원리다.
+컴파일러는 값(`10`)을 실행하지 않고 **왼쪽 타입과 오른쪽 타입이 맞는지**만 검사한다. [5주차 deep-dive](week05-deep-dive.md)에서 정리한 "컴파일러는 값을 계산하지 않고 규칙만 검사한다"와 같은 원리다.
 
 ```java
 String y = String.valueOf(a.getItem());   // Integer 값을 문자열로 바꿔서 담음 → OK
@@ -64,7 +64,7 @@ ArrayList (칸이 붙어 있음)       LinkedList (노드가 화살표로 이어
 | 앞이나 중간에서 넣고 빼는 일이 많다 | `LinkedList` |
 
 ### 깨달음
-속도 차이는 "메서드가 다르다"가 아니라 **속 구조가 다르다**에서 나온다. 11일에 본 "끼우면 밀리고 지우면 당겨진다"가 `ArrayList` 속에서 실제로 일어나는 일이었고, `LinkedList`는 칸이 붙어 있지 않아서 밀 필요가 없다. 현업에서는 `ArrayList`를 기본으로 쓰는 경우가 훨씬 많다.
+속도 차이는 "메서드가 다르다"가 아니라 **속 구조가 다르다**에서 나온다. [개념 요약 §2](week09.md)의 "끼우면 밀리고 지우면 당겨진다"가 `ArrayList` 속에서 실제로 일어나는 일이었고, `LinkedList`는 칸이 붙어 있지 않아서 밀 필요가 없다. 현업에서는 `ArrayList`를 기본으로 쓰는 경우가 훨씬 많다.
 
 ---
 
@@ -138,6 +138,41 @@ System.out.println(Math.abs(-7) + Math.max(2, 5));  // 12 (둘 다 int)
 
 ---
 
+## 5. `Box<String>`에 숫자를 넣으면?
+
+### 의문
+```java
+Box<String> label = new Box<>("새벽");
+label.setItem(5);
+```
+
+### 처음 생각 (오답)
+- 숫자 5가 문자열 `"5"`로 자동으로 바뀌어 저장된다고 봤다.
+- `Box<int>`도 문제없이 만들어진다고 봤다.
+- 이유를 "String은 불변이라서 item이 숫자로 바뀐다"고 설명했다. 불변의 뜻을 거꾸로 쓴 것이다.
+- 비슷한 코드를 이어서 읽다가 `<>` 안의 타입을 앞 코드의 것으로 잘못 읽기도 했다.
+
+### 원리
+```
+error: incompatible types: int cannot be converted to String     ← label.setItem(5)
+error: unexpected type  required: reference  found: int          ← Box<int>
+```
+| 착각 | 실제 |
+|---|---|
+| 5가 "5"로 바뀜 | `T`가 `String`으로 정해지면 `setItem`도 `String`만 받는다. int → String 자동 변환은 **없다** (자동으로 되는 건 int → Integer 같은 오토박싱뿐) |
+| `Box<int>` 가능 | 제네릭은 **객체 타입(참조형)**용이라 기본형은 못 쓴다 → `Box<Integer>` |
+| 불변이라 값이 바뀜 | 불변은 "String **객체 안의 글자**를 못 고친다"는 뜻이다. 변수(필드)가 다른 String을 가리키게 하는 것과는 상관없다 |
+
+```java
+label.setItem("한낮");               // OK: item이 새 String "한낮"을 가리킴 (불변과 무관)
+System.out.println(label.getItem()); // 한낮
+```
+
+### 깨달음
+이 에러가 바로 제네릭을 쓰는 이유다. 잘못된 타입이 들어가는 걸 **실행 전에** 컴파일러가 막아 준다. 코드를 읽을 때는 앞 코드와 비슷해 보여도 **줄마다 `<>` 안의 타입을 다시 확인**한다.
+
+---
+
 ## 정리
 
 | 의문 / 착각 | 바로잡은 규칙 |
@@ -149,3 +184,6 @@ System.out.println(Math.abs(-7) + Math.max(2, 5));  // 12 (둘 다 int)
 | `s.concat("!")`면 `s`도 바뀜 | **새 문자열을 돌려줄 뿐**, 다시 담아야 바뀜 |
 | `Math.pow(2, 3)` → `8` | 반환 타입이 `double`이라 **`8.0`** |
 | `delete(시작, 끝)`의 끝도 지움 | 끝 번호는 **포함하지 않음** (`substring`과 같은 규칙) |
+| `Box<String>`에 `setItem(5)` → `"5"`로 저장 | int → String 자동 변환 없음 → **컴파일 에러** |
+| `Box<int>` 가능 | `<>` 안은 **참조형만** → `Box<Integer>` |
+| String 불변이라 값이 바뀜 | 불변 = 객체 안 글자를 못 고침. 변수에 다른 객체를 넣는 건 별개 |

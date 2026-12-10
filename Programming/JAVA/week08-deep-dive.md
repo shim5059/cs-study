@@ -1,4 +1,4 @@
-# 8주차 Deep Dive · String Pool, equals 오버라이딩, 모듈 구조
+# 8주차 Deep Dive · String Pool, equals 오버라이딩, 모듈 구조, Wrapper
 
 > 개념 요약: [week08.md](week08.md)
 >
@@ -224,6 +224,45 @@ System.out.println(o.getClass().getName());   // Donut (변수 타입 Object가 
 
 ---
 
+## 5. 래퍼 상자 안에는 글자가 들어 있을까, 숫자가 들어 있을까?
+
+### 의문
+```java
+Integer k = Integer.valueOf("70");
+System.out.println(k + 1);
+int m = k;
+```
+`"70"`이라는 **문자열**을 넣어서 만든 상자다. 그럼 상자 안에도 글자가 들어 있는 걸까?
+
+### 처음 생각 (오답)
+- 문자열로 만들었으니 상자 안도 글자라서 `k + 1`은 이어 붙인 `701`이 된다고 봤다. 비슷한 계산에서 두 번 연속 같은 실수를 했다.
+- `int m = k;`는 상자(객체)의 **주소**를 m에 담는 거라고 봤다.
+- `String.valueOf(…) + 숫자`는 이어 붙인다는 답은 맞혔지만, 이유를 "숫자 상자 + 숫자"라고 설명했다.
+
+### 원리
+```java
+Integer k = Integer.valueOf("70");
+System.out.println(k + 1);                     // 71
+int m = k;
+System.out.println(m);                         // 70
+System.out.println(String.valueOf(70) + 1);    // 701
+```
+- `"70"`은 상자를 만들 때 읽어 들이는 **재료**일 뿐이고, 상자 안에는 **숫자 70**이 들어 있다
+- 상자가 계산식에 들어가면 자동으로 뜯긴다(언박싱) → 70 + 1 = 71
+- `int` 같은 기본형 변수는 **값 자체**만 담는다. 주소를 담는 건 참조형 변수뿐이라, `int m = k;`는 상자에서 숫자만 꺼내 담는 것이다
+- 결과의 종류는 **앞에 붙은 클래스와 메서드**가 정한다
+
+```
+Integer.valueOf("70")  → [ 70 ]     숫자 상자  → + 1 → 71
+String.valueOf(70)     → "70"       문자열    → + 1 → "701"
+Integer.parseInt("70") → 70         기본형 int → + 1 → 71
+```
+
+### 깨달음
+"무엇을 넣어 만들었나"가 아니라 "**어떤 클래스가 돌려줬나**"를 본다. `Integer`는 숫자 쪽이고, `String`이 끼어야만 이어 붙는다. 결과를 받는 변수가 `int`면 그 안은 무조건 숫자다.
+
+---
+
 ## 정리
 
 | 의문 / 착각 | 바로잡은 규칙 |
@@ -237,6 +276,8 @@ System.out.println(o.getClass().getName());   // Donut (변수 타입 Object가 
 | replace는 하나만 | **전부** 치환 |
 | substring은 지우기 | 끝 직전까지 **추출** |
 | getClass = 비교 | **실제 객체의 클래스 이름** |
+| `Integer.valueOf("70")` 안은 글자 | 상자 안은 **숫자**, 계산하면 언박싱 → 71 |
+| `int m = 상자;`는 주소 저장 | 기본형 변수는 **값만**, 언박싱으로 숫자를 꺼냄 |
 
 ---
 
@@ -262,3 +303,33 @@ System.out.print(res);
 내 답: `***!@#****&****` (정답: `ABC***def***123`)
 
 괄호 안 맨 앞의 `^`는 "**이것들이 아닌**". 허용 목록(한글·영문·숫자·쉼표·마침표)에 **없는** 특수문자만 `*`로 바뀐다. 쓴 답은 `^`가 없을 때의 결과(`***!@#****&^***`)와 거의 같았다. 정규식이 나오면 `[` 바로 뒤에 `^`가 있는지부터 본다.
+
+---
+
+### 다시 틀린 것 (2026-12-11): getClass, 풀과 new, String의 equals
+
+**1. 업캐스팅한 변수의 `getClass()`**
+```java
+Donut d = new ChocoDonut();
+System.out.println(d.getClass().getName());   // 내 생각: Donut → 실제: ChocoDonut
+```
+§4에서 "실제 객체의 클래스 이름"이라고 정리해 놓고도, 변수 타입이 Donut이니까 Donut이 나온다고 봤다. `getClass()`도 메서드다. 변수 타입이 정하는 건 "부를 수 있나"와 필드뿐이고, 무엇을 돌려주는지는 **실제 객체**가 정한다.
+
+**2. 풀과 `new`를 반대로, String의 `equals`를 주소 비교로**
+```java
+String a = "mint";
+String b = "mint";
+String c = new String("mint");
+System.out.println(a == b);        // true
+System.out.println(a == c);        // false
+System.out.println(a.equals(c));   // true
+```
+리터럴끼리의 `==`를 false로, `new String`과의 `==`를 true로 거꾸로 봤다. 그리고 String의 `equals`도 Object의 것처럼 주소를 비교한다고 생각했다.
+
+| 질문 | 답 |
+|---|---|
+| `a`와 `b`는 같은 객체인가 | 같은 글자의 리터럴은 풀에서 **공유** → 같은 객체 → `==` true |
+| `c`는? | `new`는 **항상 새 객체** → `==` false |
+| `a.equals(c)` | String은 `equals`를 **글자 비교로 오버라이딩**해 둠 → true |
+
+`==`는 11/13에 정한 질문("새 객체가 만들어졌나?")으로 판단하고, `equals`는 "이 클래스가 equals를 고쳐 놨나?"를 따로 묻는다. `String`, `Integer` 같은 자바 기본 클래스는 이미 내용 비교로 고쳐져 있어서, 문자열 비교는 `equals`로 한다.

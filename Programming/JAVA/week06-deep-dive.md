@@ -236,3 +236,29 @@ c.show();                  // C 20 메서드 → 실제 객체 C
 | instanceof는 정확히 그 클래스만 | **부모 클래스도 true** |
 | 잘못된 다운캐스팅 = 컴파일 에러 | **실행 중** ClassCastException |
 | 필드를 객체 기준으로 | 필드 = **변수 타입**, 메서드 = **실제 객체** |
+
+---
+
+### 다시 틀린 것 (2026-12-11) — 다운캐스팅 실패
+```java
+class Fruit { void taste() { System.out.println("과일 맛"); } }
+class Apple extends Fruit { void taste() { System.out.println("사과 맛"); } }
+class Pear extends Fruit { void taste() { System.out.println("배 맛"); } }
+
+Fruit f = new Apple();
+f.taste();              // 사과 맛
+Pear p = (Pear) f;      // 내 생각: 정상          → 실제: 실행 중 예외
+p.taste();              // 내 생각: 사과 맛 한 번 더 → 실제: 실행 안 됨
+System.out.println("끝");
+```
+```
+사과 맛
+Exception in thread "main" java.lang.ClassCastException: class Apple cannot be cast to class Pear
+```
+캐스팅은 변수 타입만 바꾸고 실제 객체는 Apple 그대로니까, `p.taste()`도 Apple 것이 실행된다고 봤다. 또 이 줄을 "f의 부모를 Pear로 다운캐스팅한다"고 읽었다. "실제 객체는 Apple"이라는 건 맞게 짚었는데, 바로 그 이유 때문에 캐스팅이 실패한다는 걸 놓쳤다.
+
+- 정확히 읽으면 "**f가 가리키는 객체**를 Pear 타입 변수로 받겠다"는 약속이다. 부모를 바꾸는 것도, 객체를 바꾸는 것도 아니다
+- 컴파일러는 f를 Fruit로만 알기 때문에 통과시킨다(Fruit 안에 Pear가 있을 수도 있으니까)
+- 실행해 보니 실제 객체가 Apple이라 약속이 깨지고 **그 줄에서** 멈춘다. 뒤의 `p.taste()`와 "끝"은 출력되지 않는다
+
+캐스팅이 성공하는 건 실제 객체가 그 타입이거나 그 자식일 때뿐이다. 확실하지 않으면 `if (f instanceof Pear)`로 먼저 확인한다.

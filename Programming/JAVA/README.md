@@ -22,3 +22,4 @@
 | [7주차](week07.md) | 추상 클래스, 인터페이스, 캐스팅·생성자 흐름 정리, 배송 시스템 | 6장 | [deep-dive](week07-deep-dive.md) |
 | [8주차](week08.md) | 자바 기본 패키지: 모듈, Object(equals/toString/getClass), Wrapper, String | 9장 | [deep-dive](week08-deep-dive.md) |
 | [9주차](week09.md) | 제네릭 `Box<T>`, ArrayList·LinkedList, StringBuilder, Math 반환 타입 | 7~8장 | [deep-dive](week09-deep-dive.md) |
+| [10주차](week10.md) | HashSet·HashMap, Iterator, 익명 클래스, 람다 | 8장 | [deep-dive](week10-deep-dive.md) |

@@ -187,3 +187,38 @@ System.out.println(label.getItem()); // 한낮
 | `Box<String>`에 `setItem(5)` → `"5"`로 저장 | int → String 자동 변환 없음 → **컴파일 에러** |
 | `Box<int>` 가능 | `<>` 안은 **참조형만** → `Box<Integer>` |
 | String 불변이라 값이 바뀜 | 불변 = 객체 안 글자를 못 고침. 변수에 다른 객체를 넣는 건 별개 |
+
+---
+
+### 다시 틀린 것 (2026-12-13) — concat, `Box<String>`
+
+**1. concat 결과를 또 바뀐 것으로 봄**
+```java
+String s = "봄";
+s.concat("비");
+System.out.println(s);   // 내 생각: 봄비 → 실제: 봄
+```
+§3과 같은 실수다. 이번에는 "concat이 정확히 뭘 하는 메서드지?", "String에 concat을 쓰면 무조건 그대로 나오나?"까지 궁금해졌다.
+
+- `concat`은 두 문자열을 **이어 붙인 새 문자열을 만들어 돌려주는** 메서드다. `s + "비"`와 결과가 같다
+- "무조건 그대로"는 아니다. 돌려준 새 문자열을 변수에 다시 넣으면 s가 바뀐 것처럼 보인다
+
+```java
+String s = "봄";
+s = s.concat("비");      // 새로 만든 "봄비"를 s가 가리키게 함
+System.out.println(s);   // 봄비
+```
+
+| 코드 | 출력 | 이유 |
+|---|---|---|
+| `s.concat("비");` | 봄 | 새 문자열을 만들었지만 아무도 안 받음 |
+| `s = s.concat("비");` | 봄비 | s가 새 문자열을 가리키게 바뀜 |
+
+바뀌지 않는 건 "봄"이라는 **객체**고, **변수** s는 `=`로 다른 객체를 가리키게 할 수 있다. 그래서 String 메서드 줄을 보면 앞에 `변수 =`가 있는지부터 본다. 없으면 원래 값 그대로다.
+
+**2. `Box<String>`에 숫자를 또 넣음**
+```java
+Box<String> tag = new Box<>("여름");
+tag.setItem(10);   // 내 생각: 정상, 10이 "10"으로 바뀌어 들어감 → 실제: 컴파일 에러
+```
+§5에서 정리한 그대로다(그때는 5, 이번에는 10). `T`가 String으로 정해지면 `setItem`도 String만 받고, int → String 자동 변환은 없다 (`incompatible types: int cannot be converted to String`). 숫자를 넣고 싶으면 처음부터 `Box<Integer>`로 만든다.

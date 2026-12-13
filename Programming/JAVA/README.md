@@ -23,3 +23,5 @@
 | [8주차](week08.md) | 자바 기본 패키지: 모듈, Object(equals/toString/getClass), Wrapper, String | 9장 | [deep-dive](week08-deep-dive.md) |
 | [9주차](week09.md) | 제네릭 `Box<T>`, ArrayList·LinkedList, StringBuilder, Math 반환 타입 | 7~8장 | [deep-dive](week09-deep-dive.md) |
 | [10주차](week10.md) | HashSet·HashMap, Iterator, 익명 클래스, 람다 | 8장 | [deep-dive](week10-deep-dive.md) |
+| [11주차](week11.md) | 입출력 스트림 4분류, 파일 읽기·쓰기, 직렬화, 프로세스·스레드, sleep·join·interrupt | 9~10장 | [deep-dive](week11-deep-dive.md) |
+| [12주차](week12.md) | Runnable, 일반 클래스 → 익명 클래스 → 람다, IP·포트, 서버·클라이언트 소켓, URL 읽기 | 10장, 15장 | [deep-dive](week12-deep-dive.md) |

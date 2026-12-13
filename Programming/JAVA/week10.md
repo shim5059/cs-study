@@ -210,6 +210,27 @@ public class AlarmTest {
   - 그래서 `public`을 빼면 범위를 좁히는 오버라이딩이 되어 에러
 - `Alarm b = new Alarm() { ... };` 전체가 **변수 선언 문장 하나**라서 `;`로 끝난다. `class Bell { }` 선언 뒤에는 `;`이 없다
 
+### 부모가 클래스일 때
+- 익명 클래스는 인터페이스뿐 아니라 **일반 클래스**로도 만들 수 있다. `new 클래스() { ... }`는 그 클래스를 **상속한** 이름 없는 자식이다
+
+```java
+class Pet {
+    void sound() { System.out.println("..."); }
+    void eat()   { System.out.println("먹는다"); }
+}
+
+Pet a = new Pet() {
+    void sound() { System.out.println("멍멍"); }   // 바꿀 메서드만 오버라이딩
+};
+a.sound();           // 멍멍
+a.eat();             // 먹는다 (물려받음)
+new Pet().sound();   // ...   (Pet 자체는 그대로)
+```
+- 부모 메서드가 default 접근이면 오버라이딩할 때 `public`을 안 붙여도 된다 (인터페이스일 때만 `public` 필수)
+- 부모에 없는 메서드를 새로 넣어도 변수 타입(Pet) 때문에 부를 수 없다
+- 람다로는 바꿀 수 없다 (`Pet is not a functional interface`). 람다는 아래의 인터페이스 조건을 따른다
+- "부모 클래스에 메서드를 넣은 것"으로 착각했던 과정: [deep-dive](week10-deep-dive.md)
+
 ## 6. 람다
 - 익명 클래스를 더 짧게 쓴 것. 이름 없이 **메서드 내용만** 적는다: `(매개변수) -> 실행할 내용`
 

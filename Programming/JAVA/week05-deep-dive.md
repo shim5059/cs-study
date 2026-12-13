@@ -198,3 +198,43 @@ Dog.bark();     // 이때 name은 누구의 name?
 | static 자동 실행 | **호출해야** 실행 |
 | static에서 필드 못 쓰는 이유 = 미생성 | **어느 객체인지 모름** |
 | final 메서드 = 상속 불가 | **오버라이딩 불가** |
+
+---
+
+### 다시 틀린 것 (2026-12-12) — static 메서드의 필드, 객체마다 생기는 필드
+```java
+class Shop {
+    String owner = "민수";
+    static int visitors = 0;
+
+    static void greet() {
+        System.out.println(owner);   // 컴파일 에러
+    }
+}
+```
+```
+error: non-static variable owner cannot be referenced from a static context
+```
+이 줄이 에러인 이유를 고르는데 또 "객체가 아직 하나도 만들어지지 않아서"를 골랐다. §7에 "아직 없어서가 아니라 어느 객체의 필드인지 알 수 없어서"라고 정리해 놓고도 같은 답을 골랐다. `Shop.greet()`는 객체 없이 불리니까, 객체가 몇 개 있든 "누구의 owner?"에 답할 수 없다.
+
+이어서 비슷한 코드를 볼 때는 반대쪽으로 헷갈렸다.
+```java
+class Member {
+    String name;
+    static String club = "독서반";
+    Member(String name) { this.name = name; }
+}
+
+Member m1 = new Member("지호");
+Member m2 = new Member("서연");
+System.out.println(m1.name + " " + m2.name);   // 내 생각: 에러 → 실제: 지호 서연
+System.out.println(m1.club + " " + m2.club);   // 독서반 독서반
+```
+`name` 칸이 클래스에 하나뿐이라 두 번째 값을 저장할 곳이 없다고 봤다. 칸이 하나뿐인 건 `static`이 붙은 `club`이고, `name`은 객체마다 따로 생긴다 ([4주차 deep-dive §6](week04-deep-dive.md)). 객체를 세 개로 늘려서 다시 세어 볼 때는 `name` 3개, `club` 1개로 맞게 셌다.
+
+| | 몇 개 | 언제 생기나 |
+|---|---|---|
+| 인스턴스 필드 `name` | 객체마다 1개 | `new` 할 때마다 |
+| static 필드 `club` | 클래스에 1개 | 클래스가 처음 쓰일 때 한 번 |
+
+두 실수는 같은 그림에서 나온다. **클래스에 1칸(static) / 객체마다 1칸(인스턴스)**. static 메서드는 객체 없이 불려서 "객체마다 1칸"인 필드를 고를 수 없고, 객체에서 쓰는 필드는 객체마다 있어서 몇 개를 만들어도 칸이 모자라지 않다.

@@ -259,3 +259,90 @@ class Stand implements Light {
 | 익명 클래스 끝 `}` | 변수 선언 문장이라 **`};`** |
 | default가 섞이면 람다 불가 | 추상 메서드가 **1개**면 가능 |
 | default만 있어도 덮어쓰면 람다 가능 | 추상 메서드 **0개** → 불가. 덮어쓰기는 클래스에서 |
+
+---
+
+### HashSet은 중복을 어떻게 알아낼까 (2026-12-12)
+- HashSet이 새 값이 이미 있는지 확인하는 방법으로 "`iterator()`로 칸 번호를 구하고 `hasNext()`로 비교한다"를 골랐다 (정답: `hashCode()`로 칸 번호를 구하고, 그 칸 안에서 `equals()`로 비교)
+- 그다음 equals·hashCode를 오버라이딩한 클래스를 HashSet에 넣는 코드를 보고는 오버라이딩한 부분이 컴파일 에러라고 봤다. 그 줄들이 정확히 무슨 일을 하는지, 둘 다 지우면 에러가 나는지도 헷갈렸다
+
+```java
+class Fruit {
+    String name;
+    Fruit(String name) { this.name = name; }
+
+    public boolean equals(Object o) {         // 같은 칸 안에서 비교하는 규칙
+        if (!(o instanceof Fruit)) return false;
+        Fruit other = (Fruit) o;              // Object로 받았으니 다운캐스팅
+        return name.equals(other.name);       // 이름 글자가 같으면 같은 과일
+    }
+
+    public int hashCode() {                   // 칸 번호를 정하는 규칙
+        return name.hashCode();               // 이름이 같으면 같은 칸
+    }
+}
+
+HashSet<Fruit> basket = new HashSet<>();
+basket.add(new Fruit("귤"));
+basket.add(new Fruit("배"));
+basket.add(new Fruit("귤"));
+System.out.println(basket.size());   // 2
+```
+
+| 상태 | `size()` | 이유 |
+|---|---|---|
+| 둘 다 오버라이딩 | 2 | 같은 이름 → 같은 칸 → `equals` true → 중복이라 무시 |
+| 둘 다 지움 | 3 (에러 아님) | Object에게 물려받은 것이 **주소** 기준. `new`로 만든 귤 두 개는 다른 객체 |
+
+- 지워도 컴파일 에러는 나지 않는다. `equals`·`hashCode`는 모든 클래스가 Object에게서 이미 물려받은 메서드라, 오버라이딩은 그 규칙을 바꾸는 것뿐이다
+- `iterator()`는 담긴 값을 하나씩 꺼내 보는 도구일 뿐 중복 확인과는 상관없다
+
+---
+
+### 부모가 클래스인 익명 클래스 (2026-12-13)
+일반 클래스(Animal)로 만든 익명 클래스를 보고 "자식 클래스가 사라졌는데? 그냥 부모 클래스에 자식 sound 메서드를 넣은 거잖아"라고 생각했다. §4에서 인터페이스로 볼 때는 이해했는데, 부모가 일반 클래스가 되니 다시 헷갈렸다.
+
+```java
+class Pet {
+    void sound() { System.out.println("..."); }
+    void move()  { System.out.println("걷는다"); }
+    void eat()   { System.out.println("먹는다"); }
+}
+
+public class PetTest {
+    public static void main(String[] args) {
+        Pet a = new Pet() {                               // Pet을 상속한 이름 없는 자식
+            void sound() { System.out.println("멍멍"); }
+            void move()  { System.out.println("뛴다"); }
+        };
+        Pet b = new Pet();                                // 진짜 Pet
+
+        a.sound();   // 멍멍
+        a.move();    // 뛴다
+        a.eat();     // 먹는다 (안 건드려서 물려받음)
+        b.sound();   // ...    ← Pet이 바뀌었다면 여기도 멍멍이어야 한다
+        System.out.println(a.getClass().getName());                   // PetTest$1
+        System.out.println(a.getClass().getSuperclass().getName());   // Pet
+    }
+}
+```
+컴파일하면 `Pet.class`, `PetTest.class`, `PetTest$1.class` 세 개가 생긴다.
+
+| 확인한 것 | 결과 | 뜻 |
+|---|---|---|
+| `b.sound()` | `...` | 부모 Pet은 그대로 |
+| `a`의 클래스 | `PetTest$1` | a는 Pet이 아니라 다른 클래스의 객체 |
+| `PetTest$1`의 부모 | `Pet` | `PetTest$1`은 Pet을 상속한 자식 |
+
+- `new Pet()`과 `new Pet() { ... }`는 완전히 다르다. 뒤에 `{ }`가 붙으면 "Pet을 상속한 이름 없는 자식 클래스를 만들고 그 객체를 만든다"는 뜻이다
+- 일반 자식 클래스와 규칙이 같다. 바꿀 메서드만 골라서 오버라이딩하고(sound, move), 안 건드린 메서드(eat)는 물려받는다
+- 새 메서드를 추가해도 부를 수는 없다. 변수 타입이 Pet이라 Pet에 없는 메서드는 `cannot find symbol`이고, 이름이 없으니 다운캐스팅할 타입도 없다
+- 람다로는 바꿀 수 없다. `Pet c = () -> ...;` → `Pet is not a functional interface`
+
+| 부모 | 익명 클래스 | 람다 |
+|---|---|---|
+| 클래스 (Pet) | O | X |
+| 인터페이스, 추상 메서드 여러 개 | O | X |
+| 인터페이스, 추상 메서드 1개 (Runnable) | O | O |
+
+익명 클래스는 부모를 고치는 게 아니라 `class 이름 extends 부모 { }` 정의와 `new`를 한 번에 하면서 이름만 뺀 것이다. 이름이 안 보일 뿐, 자식 클래스는 컴파일러가 `$1`로 만들어 둔다.

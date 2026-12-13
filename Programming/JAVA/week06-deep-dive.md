@@ -262,3 +262,29 @@ Exception in thread "main" java.lang.ClassCastException: class Apple cannot be c
 - 실행해 보니 실제 객체가 Apple이라 약속이 깨지고 **그 줄에서** 멈춘다. 뒤의 `p.taste()`와 "끝"은 출력되지 않는다
 
 캐스팅이 성공하는 건 실제 객체가 그 타입이거나 그 자식일 때뿐이다. 확실하지 않으면 `if (f instanceof Pear)`로 먼저 확인한다.
+
+---
+
+### 다시 틀린 것 (2026-12-13) — 생성자는 한 번만?
+```java
+class Ticket {
+    static int count = 0;
+    Ticket() { count++; }
+}
+
+new Ticket();
+new Ticket();
+System.out.println(Ticket.count);   // 내 생각: 1 → 실제: 2
+```
+"생성자는 원래 한 번만 호출되잖아"라고 생각했다. §4에서 이미 바로잡은 착각이 다시 나왔다.
+
+- "한 번만"은 **객체 하나당** 한 번이라는 뜻이다. `new`가 두 번이면 객체가 둘이고, 생성자도 두 번 실행된다
+- 한 번만 일어나는 건 `static int count = 0;` 초기화다. 칸이 클래스에 하나라 두 객체의 `count++`가 같은 칸에 쌓인다
+
+| 시점 | 생성자 호출 | `count` (클래스에 1칸) |
+|---|---|---|
+| 클래스 준비 | | 0 |
+| 첫 번째 `new` | 1번째 | 1 |
+| 두 번째 `new` | 2번째 | 2 |
+
+`static`을 빼면 객체마다 자기 `count`를 가져서 둘 다 1이 되고(`t1.count`, `t2.count` → `1 1`), `Ticket.count`처럼 클래스 이름으로는 부를 수 없어서 `non-static variable count cannot be referenced from a static context` 컴파일 에러가 난다.

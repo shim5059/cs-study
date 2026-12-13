@@ -501,3 +501,57 @@ interface Payable extends Store        → error: interface expected here
 | 키워드·개수 | `extends` 1개 | `implements` 여러 개 |
 | 안에 들어가는 것 | 필드, 생성자, 일반·추상 메서드 | 상수, 추상·default·static 메서드 (생성자 없음) |
 | 용도 | 비슷한 종류의 공통 부모 | 관계없는 클래스에 같은 기능 규격 |
+
+---
+
+### 다시 틀린 것 (2026-12-12) — 자식에만 있는 메서드, 인터페이스 구현의 public
+
+**1. 자식에만 있는 메서드를 또 정상으로 봄**
+```java
+class Phone {
+    void call() { System.out.println("전화"); }
+}
+class SmartPhone extends Phone {
+    void call() { System.out.println("영상 통화"); }
+    void browse() { System.out.println("인터넷"); }
+}
+
+Phone p = new SmartPhone();
+p.call();     // (가)
+p.browse();   // (나)
+// 내 생각: (가) 영상 통화, (나) 인터넷 → 실제: (나) 때문에 컴파일 에러, 아무것도 출력되지 않음
+```
+12/11에 정리한 실수가 다음 날 또 나왔다. 다시 풀 때는 에러라는 건 맞혔는데, 이유를 "실제 객체가 자식이라서 부모에 없는 메서드를 실행했기 때문"이라고 썼다.
+
+- 이유가 거꾸로다. 부를 수 있는지는 실제 객체가 아니라 **변수 타입(Phone)**이 정한다. Phone에 `browse`가 없으니 컴파일러가 막는다 (`symbol: method browse()`, `location: variable p of type Phone`)
+- `SmartPhone s = (SmartPhone) p; s.browse();`처럼 다운캐스팅하면 변수 타입이 SmartPhone이 되어 부를 수 있다. 이건 맞게 답했다
+- (나)를 지우면 (가)는 실제 객체 기준이라 "영상 통화"
+
+**2. 인터페이스 구현에서 public을 빼면**
+```java
+interface Door {
+    void open();
+    void close();
+}
+class AutoDoor implements Door {
+    public void open() { System.out.println("열림"); }
+    void close() { System.out.println("닫힘"); }      // public 없음
+}
+
+Door d = new AutoDoor();
+d.open();
+d.close();
+```
+```
+error: close() in AutoDoor cannot implement close() in Door
+  attempting to assign weaker access privileges; was public
+```
+처음에는 public이 빠진 걸 못 보고 정상 실행이라고 골랐다. 다시 볼 때는 "public이 없으면 default가 되어 범위가 좁아지니까 에러"라는 이유까지 맞혔는데, 에러 앞줄의 "열림"은 출력된다고 생각했다.
+
+- 컴파일 에러는 실행 전에 나는 에러다. 한 줄이라도 있으면 실행할 클래스 파일이 만들어지지 않아서 어떤 줄도 실행되지 않는다 ([5주차 deep-dive §3](week05-deep-dive.md)). 실제로 컴파일해 보니 `Door.class`만 생기고 `AutoDoor.class`와 main이 있는 클래스는 생기지 않았다
+- "에러 줄 앞까지는 출력된다"는 실행 중 예외(ClassCastException 같은)에만 맞는 말이다
+
+| 에러 종류 | 언제 나나 | 앞줄 출력 |
+|---|---|---|
+| 컴파일 에러 | 실행 전 | **없음** |
+| 실행 중 예외 | 그 줄에 도착했을 때 | 그 줄 앞까지는 출력됨 |

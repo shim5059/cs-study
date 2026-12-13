@@ -333,3 +333,47 @@ System.out.println(a.equals(c));   // true
 | `a.equals(c)` | String은 `equals`를 **글자 비교로 오버라이딩**해 둠 → true |
 
 `==`는 11/13에 정한 질문("새 객체가 만들어졌나?")으로 판단하고, `equals`는 "이 클래스가 equals를 고쳐 놨나?"를 따로 묻는다. `String`, `Integer` 같은 자바 기본 클래스는 이미 내용 비교로 고쳐져 있어서, 문자열 비교는 `equals`로 한다.
+
+---
+
+### 또 거꾸로 (2026-12-12~13) — equals를 고쳤는지는 어떻게 아나
+```java
+class Ticket {                 // equals를 오버라이딩하지 않음
+    int seat;
+    Ticket(int seat) { this.seat = seat; }
+}
+
+Ticket t1 = new Ticket(7);
+Ticket t2 = new Ticket(7);
+System.out.println(t1.equals(t2));   // 내 생각: true  → 실제: false
+
+String a = new String("민트");
+String b = new String("민트");
+System.out.println(a.equals(b));     // 내 생각: false → 실제: true
+```
+내가 만든 클래스(equals를 안 고침)는 "값이 같으니까 true"로, String은 "new로 따로 만들어서 주소가 다르니까 false"로 봤다. 둘 다 반대다. 이틀 동안 같은 실수를 세 번 했다(도넛 클래스, String, 좌표 클래스). 그러다 "String은 equals를 오버라이딩했는지 안 했는지 왜 안 적혀 있지?"라는 의문이 생겼는데, 그게 핵심이었다.
+
+판단 기준은 **그 클래스를 누가 만들었나**다.
+
+| 점 왼쪽 변수의 클래스 | equals | 결과 |
+|---|---|---|
+| `String`, `Integer` 같은 자바 기본 클래스 | 자바가 이미 **내용 비교로 오버라이딩**해 둠 | 내용이 같으면 true |
+| 내가 만든 클래스, 안에 equals 없음 | Object에게 물려받은 것 = **주소 비교** | 따로 만든 객체면 false |
+| 내가 만든 클래스, 안에 equals 있음 | 그 코드대로 | 코드를 읽어서 판단 |
+
+```java
+class Ticket {
+    int seat;
+    Ticket(int seat) { this.seat = seat; }
+
+    public boolean equals(Object o) {          // 오버라이딩을 추가하면
+        if (!(o instanceof Ticket)) return false;
+        Ticket other = (Ticket) o;
+        return this.seat == other.seat;
+    }
+}
+// t1.equals(t2) → true,  t1 == t2 → false
+```
+- `==`는 어떤 클래스든 항상 주소 비교라 `t1 == t2`도 `a == b`도 false
+
+equals 줄을 보면 점 왼쪽 변수의 클래스부터 찾는다. 자바가 만든 클래스면 내용 비교, 내가 만든 클래스면 그 클래스 코드 안에서 equals를 찾는다. 따로 적혀 있지 않아도 코드에 equals가 있는지는 직접 보면 된다.

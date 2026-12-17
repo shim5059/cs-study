@@ -270,3 +270,53 @@ map.remove("a");
 | `Arrays.sort(arr)` / `Arrays.toString(arr)` | 배열 정렬 (void) / `[2, 5, 9]` 문자열 |
 | `Integer.parseInt("42") + 1` | `43` |
 | `Character.isDigit('7')` / `Character.toUpperCase('a')` | `true` / `A` |
+
+## 6. Wrapper 진법 변환과 자주 헷갈리는 메서드
+```java
+Integer.parseInt("1010", 2);     // 10    "1010"을 2진수로 읽음
+Integer.parseInt("ff", 16);      // 255
+Integer.parseInt("17", 8);       // 15
+Integer.toBinaryString(10);      // "1010"  10진수 → 2진수 문자열
+Integer.toHexString(255);        // "ff"    (소문자)
+Integer.toHexString(16);         // "10"
+Integer.toOctalString(9);        // "11"
+Character.isUpperCase('a');      // false
+Character.toUpperCase('b');      // 'B'
+Boolean.parseBoolean("TRUE");    // true   (대소문자 무시)
+Boolean.parseBoolean("yes");     // false  ("true"가 아니면 전부 false)
+Integer.parseInt("100") + 1;     // 101    숫자 덧셈
+"100" + 1;                       // "1001" 문자열 연결
+```
+
+| 이름 | 결과 |
+|---|---|
+| `parseXxx` | 기본형 (`int`, `double` …) |
+| `valueOf` | Wrapper 객체 (`Integer` …) |
+| `toXxxString` | 문자열 |
+| `isXxx` | `boolean` |
+| `toUpperCase` / `toLowerCase` | 바뀐 문자 |
+
+- `parseInt(s, 진법)`은 **읽기**, `toXxxString`은 **쓰기**라 서로 반대 방향이다
+- "16진수 10"은 숫자 16이다. `toHexString(16)`이 `"10"`인 이유
+
+## 7. StringBuffer
+String과 달리 메서드가 **원본을 바꾼다**. 그래서 `sb = ...`로 다시 받을 필요가 없다.
+
+```java
+StringBuffer sb = new StringBuffer("abc");
+sb.append("d");        // abcd
+sb.insert(1, "X");     // aXbcd   1번 앞에 끼움
+System.out.println(sb);   // aXbcd
+
+StringBuffer t = new StringBuffer("abcdef");
+t.delete(1, 3);        // adef    1부터 3 앞까지 지움
+t.replace(0, 2, "Z");  // Zef     0부터 2 앞까지를 Z로
+```
+- 인덱스는 0부터, 끝 번호는 **포함하지 않는다** (`substring`과 같은 규칙)
+- `new StringBuffer("abcdef").reverse()` → `fedcba`
+
+| | StringBuffer | StringBuilder |
+|---|---|---|
+| 여러 스레드가 같이 써도 안전 (동기화) | O | X |
+| 속도 | 조금 느림 | 빠름 |
+| 메서드 | 같음 | 같음 |

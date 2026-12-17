@@ -361,3 +361,18 @@ public class DeliveryExample {
 ```
 - Product는 `abstract`라서 pack/ship/confirm을 안 써도 됨 → Book, Food가 **public으로** 전부 구현
 - `Deliverable[]` 배열 = 업캐스팅, `item.pack()`은 허락은 Deliverable, 실행은 Book/Food
+
+## 7. 추상 클래스를 쓰는 이유
+1. 자식이 꼭 만들어야 할 메서드를 **강제**한다. 안 만들면 컴파일 에러
+2. 자식마다 메서드 이름과 모양이 **똑같아진다** (`show()`면 모두 `show()`)
+3. 부모 타입 하나로 여러 자식을 다룰 수 있다 (**다형성**)
+
+### "무엇이다" vs "무엇을 할 수 있다"
+| | 추상 클래스 | 인터페이스 |
+|---|---|---|
+| 읽는 법 | 참새는 **새**다 | 참새는 **날 수 있다** |
+| 묶는 대상 | 관련 있는 것끼리 (참새, 펭귄) | 서로 다른 것끼리 (새, 비행기, 드론) |
+| 개수 | `extends` 하나 | `implements` 여러 개 |
+
+- 둘 다 쓸 때는 `extends`가 먼저: `class Sparrow extends Bird implements Flyable, Singable`
+- `implements`를 앞에 쓰면 `'{' expected`

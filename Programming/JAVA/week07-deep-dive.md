@@ -337,6 +337,25 @@ x는 처음부터 B 객체 안에 칸이 **있다**. 0인 이유는 **B의 필�
 
 ---
 
+## 10. `Class`와 `impleiments`
+### 처음 생각 (오답)
+```java
+Class StrawberryDonut extends Donut impleiments Sellable { ... }
+```
+손으로 쓸 때 첫 글자를 습관처럼 대문자로 썼고, implements 철자도 틀렸다. `Class` 대문자는 세 번이나 반복했다.
+
+### 원리
+```
+error: class, interface, enum, or record expected
+```
+- 자바 예약어는 **전부 소문자**다: `class`, `interface`, `abstract`, `extends`, `implements`
+- 대문자로 시작하는 건 내가 만든 클래스 이름(`Donut`)이나 자바가 만든 클래스(`String`, `Thread`)다. `Class`라는 클래스도 따로 있어서 더 헷갈린다
+
+### 깨달음
+선언 줄을 다 쓰면 왼쪽부터 소리 내서 읽는다. "소문자 class, 이름, 소문자 extends, 부모, 소문자 implements(임-플-리-먼츠), 인터페이스."
+
+---
+
 ## 정리
 
 | 착각 | 바로잡은 규칙 |

@@ -274,3 +274,54 @@ s.info();     // 곡 정보     ← default는 원래 몸체 그대로
 ```
 - 0개도 안 된다. 람다는 빈칸을 **채우는** 것만 할 수 있고, 이미 있는 default를 덮어쓰는 건 클래스에서 오버라이딩으로 한다
 - 자바에 이미 있는 `Runnable`(추상 메서드 `run()` 하나)도 람다로 쓸 수 있다: `Runnable r = () -> System.out.println("run 실행");`
+
+## 7. Map 돌기와 순서
+`keySet()`은 키를 전부 모아서 돌려준다. for-each로 키를 하나씩 꺼내고 `get(키)`로 값을 찾는다.
+
+```java
+Map<String, Integer> m = new LinkedHashMap<>();
+m.put("c", 3);
+m.put("a", 1);
+m.put("b", 2);
+for (String k : m.keySet()) {
+    System.out.print(k + "=" + m.get(k) + " ");
+}
+// c=3 a=1 b=2
+```
+
+같은 순서(c, a, b)로 넣고 클래스만 바꿨다.
+
+| 클래스 | 꺼내는 순서 | 결과 |
+|---|---|---|
+| `HashMap` | 정해져 있지 않음 | 이번엔 a b c였지만 믿으면 안 됨 |
+| `LinkedHashMap` | 넣은 순서 | c a b |
+| `TreeMap` | 키 오름차순 | a b c |
+
+## 8. 매개변수 2개, 반환값 있는 람다
+```java
+interface Calc {
+    int calc(int a, int b);
+}
+
+// 1) 일반 클래스
+class Mul implements Calc {
+    public int calc(int a, int b) { return a * b; }
+}
+Calc c1 = new Mul();
+
+// 2) 익명 클래스
+Calc c2 = new Calc() {
+    public int calc(int a, int b) { return a * b; }
+};
+
+// 3) 람다 기본형
+Calc c3 = (int a, int b) -> { return a * b; };
+
+// 4) 람다 생략형
+Calc c4 = (a, b) -> a * b;
+
+System.out.println("결과: " + c4.calc(3, 4));   // 결과: 12
+```
+- 매개변수가 2개 이상이면 괄호는 **못 뺀다**. `a, b -> a * b`는 에러
+- 한 줄이면 `{ }`와 `return`을 **같이** 뺀다. `(a, b) -> return a * b;`처럼 하나만 빼면 에러
+- 바뀌는 건 포장뿐이고 `interface Calc`와 `a * b`는 그대로다

@@ -183,6 +183,40 @@ String line = br.readLine();                                         // br이 �
 
 ---
 
+## 7. Runnable을 쓰는 이유는 "다중 상속"일까?
+### 처음 생각 (오답)
+"Runnable을 쓰면 다중 상속이 되니까"라고 썼다.
+
+### 원리
+자바 클래스는 다중 상속이 **안 된다**. Runnable을 써도 마찬가지다.
+```java
+class Fan extends Machine implements Runnable { ... }
+```
+- 상속(`extends`)은 Machine 하나뿐이다
+- Runnable은 **인터페이스라서 구현**하는 것이다. Thread는 아예 상속하지 않는다
+- Thread를 상속하면 상속 자리 하나를 Thread가 써 버려서 Machine을 못 받는다. 이게 Runnable을 쓰는 이유다
+
+### 깨달음
+"다중 상속"이 아니라 "**다른 클래스를 상속하면서도** 스레드를 만들 수 있다"로 쓴다. 상속은 하나, 구현은 여러 개.
+
+---
+
+## 8. 서버를 끄지 않고 또 실행하면?
+### 처음 생각 (오답)
+서버 프로그램을 두 번 실행하면 서버가 두 개 떠서 둘 다 기다린다고 생각했다.
+
+### 원리
+두 번째 서버는 `bind`에서 바로 죽는다.
+```
+java.net.BindException: Address already in use
+```
+첫 번째 서버가 `while(true)`로 계속 살아 있으면서 포트 11234를 잡고 있다. 같은 포트를 또 잡으려니 실패한다.
+
+### 깨달음
+서버는 데몬이라 스스로 안 끝난다. 다시 실행하기 전에 이전 실행을 꼭 끈다.
+
+---
+
 ## 정리
 
 | 착각 | 실제 |
@@ -196,3 +230,5 @@ String line = br.readLine();                                         // br이 �
 | `write`에 String을 넣으려면 감싸야 함 | 바이트 스트림이라 **`getBytes()`로 byte[]** |
 | `sa.close()` 다음 = flush | flush는 close 앞. 다음은 **다시 accept** |
 | URL 읽기는 openConnection부터 | **new URL**부터. 앞 줄이 만든 걸 다음 줄이 씀 |
+| Runnable을 쓰면 다중 상속 | 상속은 하나. **다른 클래스를 상속하면서** 스레드를 만들 수 있을 뿐 |
+| 서버를 두 번 실행하면 둘 다 기다림 | 두 번째는 **BindException** (포트 이미 사용 중) |

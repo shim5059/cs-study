@@ -270,3 +270,28 @@ n.interrupt();       // 3초 자는 중인 n을 깨움
 ```
 - 깨우면 `sleep` 줄에서 예외가 나서 try의 나머지("푹 잤다")를 건너뛰고 catch로 간다. catch 아래 줄은 평소처럼 실행된다
 - 이미 끝난 스레드를 깨우면 아무 일도 일어나지 않는다 ([deep-dive §8](week11-deep-dive.md))
+
+## 10. 파일이 없을 때와 자동 close
+```java
+try (FileReader fr = new FileReader("nofile.txt")) {
+    System.out.println("열림");
+} catch (IOException e) {
+    System.err.println("오류: " + e.getMessage());
+}
+System.out.println("다음 줄");
+// 오류: nofile.txt (No such file or directory)
+// 다음 줄
+```
+- 없는 파일을 열면 `FileNotFoundException`(IOException의 자식)이 나고 바로 catch로 간다. "열림"은 안 나온다
+- 잡았으니까 프로그램은 안 죽고 "다음 줄"까지 간다
+- `System.err`는 에러 전용 출력이라 이클립스 콘솔에서 빨간 글씨로 보인다
+- `try ( )` 괄호 안에서 연 것은 블록이 끝나면 **자동으로 close** 된다. 그래서 finally에 close를 안 써도 된다
+
+### read()의 숫자를 그대로 찍으면
+```java
+// t.txt 안에는 A 한 글자
+int ch = fr.read();
+System.out.println(ch);          // 65
+System.out.println((char) ch);   // A
+System.out.println(fr.read());   // -1 (더 없음)
+```

@@ -173,6 +173,31 @@ System.out.println(label.getItem()); // 한낮
 
 ---
 
+## 6. ArrayList를 출력하면 `XAYD`일까?
+### 처음 생각 (오답)
+```java
+ArrayList<String> al = new ArrayList<>(List.of("A", "B", "C"));
+al.add(0, "X");     // [X, A, B, C]
+al.set(2, "Y");     // [X, A, Y, C]
+al.remove("C");     // [X, A, Y]
+al.add("D");        // [X, A, Y, D]
+System.out.println(al);
+```
+상태는 끝까지 맞게 따라갔는데 출력을 `XAYD`로 썼다.
+
+### 원리
+ArrayList의 toString은 `[`, 요소, `, `(쉼표+공백), `]` 모양으로 만든다. 문자열에 따옴표는 안 붙는다.
+```
+[X, A, Y, D]
+```
+- `size()` → 4, `get(1)` → A
+- `{a=1, b=2}`처럼 중괄호와 `=`가 나오면 Map이다
+
+### 깨달음
+상태를 다 따라간 뒤 마지막에 "누가 출력하나"를 본다. 리스트를 통째로 넘기면 대괄호 모양, 하나씩 꺼내면 값만 나온다.
+
+---
+
 ## 정리
 
 | 의문 / 착각 | 바로잡은 규칙 |

@@ -263,6 +263,46 @@ Integer.parseInt("70") → 70         기본형 int → + 1 → 71
 
 ---
 
+## 6. `p1.equals("blue")`는 왜 false일까?
+### 처음 생각 (오답)
+Pen에 equals를 오버라이딩했으니 `p1.equals("blue")`도 색깔을 비교해서 true라고 생각했다. 또 Pen에서 오버라이딩하면 Cup도 내용 비교가 되는 줄 알았다.
+
+### 원리
+```java
+Pen p1 = new Pen("blue"), p2 = new Pen("blue");   // Pen만 equals 오버라이딩
+Cup c1 = new Cup("blue"), c2 = new Cup("blue");   // Cup은 안 함
+
+p1.equals(p2);            // true   Pen의 equals → 색 비교
+c1.equals(c2);            // false  Object의 equals → 주소 비교 (new 2번)
+p1.equals("blue");        // false  "blue"는 Pen이 아님 → instanceof에서 false
+p1.color.equals("blue");  // true   String의 equals
+"blue".equals(p1);        // false  String의 equals인데 p1은 String이 아님
+```
+- `A.equals(B)`에서 실행되는 건 **A 클래스의 equals**다
+- 오버라이딩은 그 클래스에만 적용된다. Pen이 했다고 Cup이 바뀌지 않는다
+- `"blue"`는 Pen 객체 전체와 비교되는 거지 Pen의 color 필드와 비교되는 게 아니다
+
+### 깨달음
+equals 줄은 ① 점 앞이 무슨 클래스인지 ② 그 클래스에 equals가 있는지 ③ 괄호 안이 같은 타입인지 순서로 본다. 필드끼리 비교하려면 점을 한 번 더 찍는다(`p1.color`).
+
+---
+
+## 7. `toHexString(16)`은 왜 "10"일까?
+### 처음 생각 (오답)
+16을 16진수로 바꾸면 "16"이나 "f"쯤 나올 거라고 생각했다.
+
+### 원리
+16진수는 0~9, a(10)~f(15)까지 쓰고 16이 되면 자리가 올라간다. 10진수에서 9 다음이 10인 것과 같다.
+
+| 10진수 | 15 | 16 | 26 | 255 |
+|---|---|---|---|---|
+| 16진수 | f | **10** | 1a | ff |
+
+### 깨달음
+"n진수의 10"은 언제나 숫자 n이다. 2진수 10은 2, 8진수 10은 8, 16진수 10은 16.
+
+---
+
 ## 정리
 
 | 의문 / 착각 | 바로잡은 규칙 |

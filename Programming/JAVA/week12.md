@@ -261,3 +261,37 @@ public class UrlTest {
 - ③~⑤는 [11주차 키보드 입력 3겹](week11.md)과 똑같다. 바이트가 키보드 대신 네트워크에서 올 뿐이다
 - 웹 서버를 끄고 실행하면 `Connection refused`
 - JDK 20부터 `new URL(String)`은 deprecated라 컴파일할 때 경고가 나온다. `URI.create("http://...").toURL()`로 바꾸면 경고 없이 같은 URL 객체를 얻는다
+
+## 7. start()와 run()을 직접 부르는 것
+```java
+class Fan extends Machine implements Runnable {
+    public void run() {
+        System.out.println(Thread.currentThread().getName() + " 회전");
+    }
+}
+
+Fan f = new Fan();
+Thread t1 = new Thread(f, "선풍기");   // 이름을 줌
+Thread t2 = new Thread(f);             // 이름 없음
+t1.start(); t1.join();
+t2.start(); t2.join();
+f.run();                                // start 없이 직접 호출
+// 선풍기 회전
+// Thread-0 회전
+// main 회전
+```
+- `start()`는 **새 스레드**를 만들고 그 스레드가 `run()`을 실행한다
+- `run()`을 직접 부르면 그냥 메서드 호출이다. 새 스레드 없이 **main이** 실행한다
+- 이름을 안 주면 `Thread-0`, `Thread-1` … 순서로 붙는다
+- 같은 Runnable 객체 하나(`f`)를 여러 Thread에 넣을 수 있다
+
+## 8. 서버를 두 번 실행하면
+```java
+ServerSocket s1 = new ServerSocket();
+s1.bind(new InetSocketAddress(11234));
+ServerSocket s2 = new ServerSocket();
+s2.bind(new InetSocketAddress(11234));   // 같은 포트
+// java.net.BindException: Address already in use
+```
+- 포트 하나에는 서버 하나만 자리를 잡을 수 있다. 실패한 곳이 `bind`라서 이름이 BindException
+- 이클립스에서 서버를 끄지 않고 또 실행하면 이게 뜬다. 콘솔의 빨간 정지 버튼으로 먼저 끄고 다시 실행한다

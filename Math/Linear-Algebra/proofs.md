@@ -38,6 +38,7 @@
 | 12. $(Qx) \cdot (Qy) = x \cdot y$ | 내적을 $x^Ty$로, $Q^TQ = I$ | C |
 | 13. 그람-슈미트 남은 조각 $u_k \perp q_i$ | $q_i$ 내적, $\delta_{ij}$로 한 항만 남음 | E |
 | 14. 코시-슈바르츠 $\lvert x \cdot y \rvert \le \lVert x \rVert \lVert y \rVert$ | $\lVert x - ty \rVert^2 \ge 0$, 판별식 | F |
+| 15. 삼각부등식 $\lVert x + y \rVert \le \lVert x \rVert + \lVert y \rVert$ | 제곱해서 전개, 코시-슈바르츠로 가운데 항을 위로 누름 | C |
 
 ---
 
@@ -259,3 +260,23 @@
 | 6 | ∴ $\lvert x \cdot y \rvert \le \lVert x \rVert \lVert y \rVert$ | 양변이 0 이상이라 루트 |
 
 **핵심**: "0 이상인 이차식이면 판별식 ≤ 0"이라는 고등학교 사실 하나로 끝난다. 이 부등식 덕분에 $\cos\theta = \frac{x \cdot y}{\lVert x \rVert \lVert y \rVert}$가 항상 −1~1 사이라서 6주차의 사잇각 정의와 7주차 피어슨 상관계수의 범위가 성립한다. 등호는 $x$, $y$가 평행할 때다.
+
+---
+
+## 15. 삼각부등식
+
+**무엇을 보이나**: 모든 벡터 $x$, $y$에 대해 $\lVert x + y \rVert \le \lVert x \rVert + \lVert y \rVert$. 삼각형에서 한 변의 길이는 나머지 두 변의 길이의 합보다 길 수 없다는 뜻이다.
+
+숫자 확인: $x = (1,2)$, $y = (3,1)$ → $\lVert x + y \rVert = \lVert (4,3) \rVert = 5$, $\lVert x \rVert + \lVert y \rVert = \sqrt5 + \sqrt{10} \approx 5.40$ → $5 \le 5.40$
+
+| 줄 | 식 | 이유 |
+|---|---|---|
+| 1 | $\lVert x + y \rVert^2 = (x + y) \cdot (x + y)$ | $\lVert v \rVert^2 = v \cdot v$ |
+| 2 | $= \lVert x \rVert^2 + 2\,(x \cdot y) + \lVert y \rVert^2$ | 분배법칙, 내적은 순서를 바꿔도 같다 |
+| 3 | $\le \lVert x \rVert^2 + 2\,\lVert x \rVert \lVert y \rVert + \lVert y \rVert^2$ | $x \cdot y \le \lvert x \cdot y \rvert \le \lVert x \rVert \lVert y \rVert$ (14번) |
+| 4 | $= (\lVert x \rVert + \lVert y \rVert)^2$ | 완전제곱식 |
+| 5 | ∴ $\lVert x + y \rVert \le \lVert x \rVert + \lVert y \rVert$ | 양변이 0 이상이라 루트 |
+
+고등학교의 $(a + b)^2 = a^2 + 2ab + b^2$ 전개와 같은 모양이고, 달라지는 건 $2ab$ 자리가 $2\,(x \cdot y)$라는 것뿐이다.
+
+**핵심**: 제곱해서 전개하면 가운데 항 $2\,(x \cdot y)$만 남는데, 코시-슈바르츠로 이 항의 최댓값이 $2\,\lVert x \rVert \lVert y \rVert$라는 걸 알 수 있다. 등호는 $x$, $y$가 같은 방향일 때다.

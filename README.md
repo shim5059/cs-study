@@ -1,6 +1,7 @@
 # cs-study
 
 컴퓨터공학 (Network, DB, OS, 자료구조, 알고리즘, 프로그래밍, 수학) 정리용 + 오답노트
+Ai 진도체크용 저장소
 
 ## Programming
 

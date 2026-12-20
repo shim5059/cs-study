@@ -26,3 +26,7 @@
 | [7주차](week07.md) | 네트워크 계층(포워딩/라우팅), IPv4 헤더·TTL·ICMP, MTU·단편화, 서브넷 계산·CIDR·VLSM, LPM, ARP·DHCP·NAT | 4장 | [deep-dive](week07-deep-dive.md) |
 | [8주차](week08.md) | 패킷트레이서 ping 흐름(ARP 브로드캐스트/유니캐스트, ARP 테이블), PDU 캡슐화, 홉마다 바뀌는 MAC, STP·CDP·DTP, ipconfig·오류 문구 | 4장 실습 | [deep-dive](week08-deep-dive.md) |
 | [9주차](week09.md) | 라우터 2대 스태틱 라우팅, MAC·이더넷 프레임, CRC/FCS·ARQ, 허브/스위치·충돌/브로드캐스트 도메인, STP, CSMA/CD·CA, VLAN·802.1Q·트렁킹, PoE·VXLAN | 4장 실습·5장 | [deep-dive](week09-deep-dive.md) |
+| [10주차](week10.md) | 물리 계층, 신호(진폭·주파수·위상)·라인 코딩, 대역폭·비트율·처리량·지연, 심볼율·SNR·BER·dB, 감쇠·지터·아이 다이어그램 | 6장 | [deep-dive](week10-deep-dive.md) |
+| [11주차](week11.md) | 매체 선택 기준, 꼬임선(UTP·FTP·STP)·동축·광섬유(멀티/싱글)·무선, NIC, 리피터·허브·컨버터·모뎀, FTTH·PON·ONT, CIA | 6장·7장 | [deep-dive](week11-deep-dive.md) |
+| [12주차](week12.md) | 해시(SHA-256), HMAC, 전자서명, HMAC vs 전자서명, 인증서·PKI(루트·중간 CA) | 7장 | [deep-dive](week12-deep-dive.md) |
+| [13주차](week13.md) | 대칭키 vs 공개키, HTTPS 하이브리드, MFA, 패스키(FIDO2), RSA·ECC, 쇼어·그로버, 양자내성 암호(ML-KEM·ML-DSA) | 7장 | [deep-dive](week13-deep-dive.md) |
